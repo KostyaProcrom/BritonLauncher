@@ -764,23 +764,28 @@ class Api:
         return account
 
     # ---------- Modrinth ----------
-    def search_modrinth(self, query, project_type, loader, version):
+    def search_modrinth(self, query, project_type, loader, version, offset=0):
         query = (query or "").strip()
-        if not query:
-            return {"ok": False, "error": "Пустой запрос"}
         if project_type not in ("mod", "resourcepack", "shader", "datapack", "modpack"):
             return {"ok": False, "error": "Неизвестный тип проекта"}
+        try:
+            offset = max(0, int(offset or 0))
+        except (TypeError, ValueError):
+            offset = 0
         try:
             loader_l = (loader or "vanilla").lower()
             facets = [[f"project_type:{project_type}"]]
             if project_type == "mod" and loader_l in ("fabric", "forge", "quilt", "neoforge"):
                 facets.append([f"categories:{loader_l}"])
             facets.append([f"versions:{version}"])
-            params = {"query": query, "limit": 15, "facets": json.dumps(facets)}
+            params = {"query": query, "limit": 15, "offset": offset, "facets": json.dumps(facets)}
+            if not query:
+                params["index"] = "downloads"
             r = SESSION.get("https://api.modrinth.com/v2/search", params=params, timeout=15)
             r.raise_for_status()
-            hits = r.json().get("hits", [])
-            return {"ok": True, "hits": [
+            data = r.json()
+            hits = data.get("hits", [])
+            return {"ok": True, "total": data.get("total_hits", len(hits)), "hits": [
                 {"title": h.get("title", "?"), "slug": h.get("slug", ""),
                  "author": h.get("author", "?"),
                  "downloads": h.get("downloads", 0), "icon": h.get("icon_url", "")}
@@ -2070,6 +2075,8 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
 <script>
 let selectedItem = null;
 let selectedType = null;
+let searchOffset = 0;
+let searchQuery = '';
 const state = { version: '1.20.1', loader: 'Vanilla' };
 let launchGen = 0;
 
@@ -2779,34 +2786,32 @@ const PAGE_INFO = {
 function renderSearchPage(page) {
   const info = PAGE_INFO[page];
   selectedType = info.type;
+  selectedItem = null;
+  searchOffset = 0;
+  searchQuery = '';
   document.getElementById('content').innerHTML = `
     <div class="page-title"><span class="grad">${info.title}</span></div>
-    <div class="page-sub">Поиск и установка через Modrinth · версия ${escapeHtml(state.version)} · ${escapeHtml(state.loader)}</div>
+    <div class="page-sub">Modrinth · версия ${escapeHtml(state.version)} · ${escapeHtml(state.loader)}</div>
     <div class="search-row">
       <input id="search-input" placeholder="Название..." onkeydown="if(event.key==='Enter')doSearch()" />
       <button class="btn primary" onclick="doSearch()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Найти
       </button>
     </div>
-    <div class="page-status" id="page-status">Введи название</div>
+    <div class="page-status" id="page-status">Загружаю популярное...</div>
     <div class="results-grid" id="results"></div>
+    <button class="btn full" id="more-btn" style="display:none;margin-bottom:10px;" onclick="loadMoreResults()">Показать ещё</button>
     <button class="btn green full" onclick="downloadSelected()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Скачать выбранное
     </button>`;
+  loadPopular();
 }
 
-async function doSearch() {
-  const input = document.getElementById('search-input');
-  const status = document.getElementById('page-status');
-  const q = (input?.value || '').trim();
-  if (!q) { status.textContent = 'Введи название'; status.style.color = 'var(--red)'; return; }
-  status.textContent = 'Поиск...'; status.style.color = 'var(--orange)';
-  const res = await window.pywebview.api.search_modrinth(q, selectedType, state.loader, state.version);
-  if (!res.ok) { status.textContent = 'Ошибка: ' + res.error; status.style.color = 'var(--red)'; return; }
-  if (!res.hits.length) { status.textContent = 'Ничего не найдено'; status.style.color = 'var(--red)'; return; }
-  status.textContent = `Найдено: ${res.hits.length}`; status.style.color = 'var(--green)';
-  const box = document.getElementById('results'); box.innerHTML = '';
-  res.hits.forEach(h => {
+function renderHits(hits, append) {
+  const box = document.getElementById('results');
+  if (!box) return;
+  if (!append) box.innerHTML = '';
+  (hits || []).forEach(h => {
     const el = document.createElement('div');
     el.className = 'result-item';
     const initial = (h.title || '?').charAt(0).toUpperCase();
@@ -2814,6 +2819,68 @@ async function doSearch() {
     el.onclick = () => { document.querySelectorAll('.result-item').forEach(x => x.classList.remove('selected')); el.classList.add('selected'); selectedItem = h; };
     box.appendChild(el);
   });
+}
+
+function toggleMoreButton(res) {
+  const btn = document.getElementById('more-btn');
+  if (!btn) return;
+  const total = res.total || 0;
+  const hasMore = (res.hits || []).length > 0 && (!total || searchOffset < total);
+  btn.style.display = hasMore ? '' : 'none';
+}
+
+async function loadPopular() {
+  searchQuery = '';
+  searchOffset = 0;
+  const status = document.getElementById('page-status');
+  if (status) { status.textContent = 'Загружаю популярное с Modrinth...'; status.style.color = 'var(--text-dim)'; }
+  const res = await window.pywebview.api.search_modrinth('', selectedType, state.loader, state.version, 0);
+  if (!document.getElementById('results')) return;
+  if (!res.ok) {
+    if (status) { status.textContent = 'Популярное недоступно — введи название вручную'; status.style.color = 'var(--red)'; }
+    return;
+  }
+  renderHits(res.hits, false);
+  searchOffset = (res.hits || []).length;
+  if (status) { status.textContent = 'Популярное на Modrinth'; status.style.color = 'var(--green)'; }
+  toggleMoreButton(res);
+}
+
+async function loadMoreResults() {
+  const status = document.getElementById('page-status');
+  const btn = document.getElementById('more-btn');
+  if (btn) btn.disabled = true;
+  if (status) { status.textContent = 'Загружаю ещё...'; status.style.color = 'var(--text-dim)'; }
+  const res = await window.pywebview.api.search_modrinth(searchQuery, selectedType, state.loader, state.version, searchOffset);
+  if (btn) btn.disabled = false;
+  if (!res.ok) {
+    if (status) { status.textContent = 'Ошибка: ' + res.error; status.style.color = 'var(--red)'; }
+    return;
+  }
+  renderHits(res.hits, true);
+  searchOffset += (res.hits || []).length;
+  if (status) {
+    status.textContent = searchQuery ? `Найдено: ${res.total || searchOffset}` : 'Популярное на Modrinth';
+    status.style.color = 'var(--green)';
+  }
+  toggleMoreButton(res);
+}
+
+async function doSearch() {
+  const input = document.getElementById('search-input');
+  const status = document.getElementById('page-status');
+  const q = (input?.value || '').trim();
+  if (!q) { loadPopular(); return; }
+  searchQuery = q;
+  searchOffset = 0;
+  status.textContent = 'Поиск...'; status.style.color = 'var(--orange)';
+  const res = await window.pywebview.api.search_modrinth(q, selectedType, state.loader, state.version, 0);
+  if (!res.ok) { status.textContent = 'Ошибка: ' + res.error; status.style.color = 'var(--red)'; return; }
+  if (!res.hits.length) { status.textContent = 'Ничего не найдено'; status.style.color = 'var(--red)'; return; }
+  renderHits(res.hits, false);
+  searchOffset = res.hits.length;
+  status.textContent = `Найдено: ${res.total || res.hits.length}`; status.style.color = 'var(--green)';
+  toggleMoreButton(res);
 }
 
 async function downloadSelected() {
