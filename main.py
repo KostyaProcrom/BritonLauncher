@@ -152,7 +152,7 @@ def load_config():
                     return data
         except Exception:
             pass
-    return {"theme": "glass", "ram": "4G", "nickname": "", "version": "1.20.1",
+    return {"theme": "minecraft", "ram": "4G", "nickname": "", "version": "1.20.1",
             "modloader": "Vanilla", "show_console": False, "use_custom_menu": False,
             "custom_accent": "", "custom_bg": "",
             "client_id": "", "redirect_uri": DEFAULT_REDIRECT, "site_account": {}, "ui": 2}
@@ -353,10 +353,10 @@ def login_site_account(nick, password):
 config = load_config()
 if "ui" not in config:
     # одноразовый переход на новый интерфейс Launchpad
-    config["theme"] = "glass"
+    config["theme"] = "minecraft"
     config["ui"] = 2
     save_config(config)
-config.setdefault("theme", "glass")
+config.setdefault("theme", "minecraft")
 config.setdefault("ui", 2)
 config.setdefault("use_custom_menu", False)
 config.setdefault("custom_accent", "")
@@ -563,7 +563,7 @@ class Api:
         data = data or {}
         with _cfg_lock:
             config.update({
-                "theme": data.get("theme", config.get("theme", "glass")),
+                "theme": data.get("theme", config.get("theme", "minecraft")),
                 "ram": sanitize_ram(data.get("ram", config.get("ram", "4G"))),
                 "show_console": bool(data.get("show_console", config.get("show_console", False))),
                 "version": data.get("version", config.get("version", "1.20.1")),
@@ -577,7 +577,7 @@ class Api:
         return {"ok": True}
 
     def set_theme(self, theme):
-        allowed = {"purple", "ocean", "forest", "light", "redsea", "black", "lunar", "glass"}
+        allowed = {"purple", "ocean", "forest", "light", "redsea", "black", "lunar", "glass", "minecraft"}
         if theme not in allowed:
             return {"ok": False, "error": "Неизвестная тема"}
         with _cfg_lock:
@@ -1047,7 +1047,7 @@ class Api:
 
 
 HTML = """<!DOCTYPE html>
-<html lang="ru" data-theme="glass">
+<html lang="ru" data-theme="minecraft">
 <head>
 <meta charset="UTF-8">
 <title>BritonLauncher</title>
@@ -1997,6 +1997,357 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
   border: 2px solid #05080f;
 }
 :root[data-theme="glass"] #content::-webkit-scrollbar-thumb:hover { background: rgba(190, 222, 255, 0.4); }
+
+/* ================= Minecraft — блочный пиксельный стиль ================= */
+:root[data-theme="minecraft"] {
+  --bg: #1a120c;
+  --bg-soft: #291d15;
+  --glass: #231810;
+  --glass-border: #4c3826;
+  --panel: #241a12;
+  --panel-2: #2e2218;
+  --line: #4c3826;
+  --text: #f5eeda;
+  --text-dim: #cbb894;
+  --text-mute: #94805f;
+  --gold: #8fd45a;
+  --gold-hi: #d6f5a8;
+  --grad-1: #8fd45a;
+  --grad-2: #3f8f2a;
+  --accent: #8fd45a;
+  --accent-soft: rgba(143, 212, 90, 0.16);
+  --green: #7ed957;
+  --orange: #e8a33c;
+  --red: #e2574a;
+  --on-accent: #17260c;
+  --ice: #a8e07a;
+  --ice-hi: #e7ffd0;
+  --ice-lo: #4e8a2c;
+  --body-bg:
+    linear-gradient(180deg, rgba(94, 160, 60, 0.20) 0%, transparent 32%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.11) 0 2px, transparent 2px 34px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.11) 0 2px, transparent 2px 34px),
+    #1a120c;
+}
+
+/* Пиксельная сетка и трава у нижней кромки */
+:root[data-theme="minecraft"] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.014) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.014) 75%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.014) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.014) 75%);
+  background-size: 40px 40px;
+  background-position: 0 0, 20px 20px;
+}
+:root[data-theme="minecraft"] body::after {
+  content: '';
+  position: fixed;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18vh;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0 34px, transparent 34px 68px),
+    linear-gradient(180deg, transparent, rgba(79, 138, 44, 0.22));
+}
+:root[data-theme="minecraft"] #app { position: relative; z-index: 1; }
+
+/* Жёсткие углы и никакого стекла */
+:root[data-theme="minecraft"] *,
+:root[data-theme="minecraft"] *::before,
+:root[data-theme="minecraft"] *::after {
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+:root[data-theme="minecraft"] body {
+  font-family: 'Consolas', 'Lucida Console', 'Courier New', monospace;
+}
+
+/* Каркас */
+:root[data-theme="minecraft"] .rail,
+:root[data-theme="minecraft"] #titlebar {
+  background: #221810;
+  border-color: #0a0705;
+}
+:root[data-theme="minecraft"] #titlebar {
+  border-bottom: 3px solid #0a0705;
+  box-shadow: inset 0 -3px 0 rgba(255, 255, 255, 0.05);
+}
+:root[data-theme="minecraft"] .rail { border-right: 3px solid #0a0705; }
+:root[data-theme="minecraft"] .rail-logo,
+:root[data-theme="minecraft"] .tb-brand .brand-logo {
+  box-shadow: 0 0 0 2px #0a0705, 0 3px 0 rgba(0, 0, 0, 0.6);
+}
+:root[data-theme="minecraft"] .tb-brand .name b { color: #c9f0a0; }
+:root[data-theme="minecraft"] .tb-version {
+  background: #2e2218;
+  border: 2px solid #0a0705;
+  color: #cbb894;
+}
+:root[data-theme="minecraft"] .rail-item:hover,
+:root[data-theme="minecraft"] .tb-icon:hover,
+:root[data-theme="minecraft"] .tb-back:hover,
+:root[data-theme="minecraft"] .win-btn:hover {
+  background: rgba(143, 212, 90, 0.12);
+  color: var(--text);
+}
+:root[data-theme="minecraft"] .rail-item.active {
+  background: rgba(143, 212, 90, 0.20);
+  color: #e7ffd0;
+  box-shadow: inset 0 0 0 2px #0a0705, inset 0 2px 0 rgba(255, 255, 255, 0.14);
+}
+:root[data-theme="minecraft"] .rail-item.active::before {
+  width: 4px;
+  background: var(--accent);
+}
+:root[data-theme="minecraft"] .tb-sep { background: #4c3826; }
+
+/* Аккаунт */
+:root[data-theme="minecraft"] .title-account {
+  background: #2e2218;
+  border: 2px solid #0a0705;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08);
+}
+:root[data-theme="minecraft"] .title-account:hover {
+  background: #38291c;
+  border-color: #0a0705;
+}
+:root[data-theme="minecraft"] .title-account.logged .dot {
+  background: #7ed957;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4);
+}
+:root[data-theme="minecraft"] .title-account .avatar,
+:root[data-theme="minecraft"] .acct-ava {
+  background: linear-gradient(180deg, #a6e56e, #4f972f);
+  color: #14200c;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Launchpad */
+:root[data-theme="minecraft"] .lp-welcome .nick { color: #e7ffd0; }
+:root[data-theme="minecraft"] .live-dot {
+  background: #7ed957;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+}
+:root[data-theme="minecraft"] .online-pill { color: var(--text-dim); }
+:root[data-theme="minecraft"] .qtile {
+  border: 2px solid #0a0705;
+  color: #fff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5), inset 0 3px 0 rgba(255, 255, 255, 0.32), inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+}
+:root[data-theme="minecraft"] .qtile:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+}
+
+/* Герой и кнопка «Играть» */
+:root[data-theme="minecraft"] .lp-hero {
+  border: 4px solid #0a0705;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+:root[data-theme="minecraft"] .launch-btn {
+  background: linear-gradient(180deg, #a6e56e 0%, #6cc23f 46%, #4b9a2b 100%);
+  color: #fff;
+  border: 3px solid #0a0705;
+  padding: 14px 42px 12px;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), inset 0 -4px 0 rgba(0, 0, 0, 0.28), 0 5px 0 #0a0705;
+}
+:root[data-theme="minecraft"] .launch-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), inset 0 -4px 0 rgba(0, 0, 0, 0.28), 0 6px 0 #0a0705;
+}
+:root[data-theme="minecraft"] .launch-btn:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3), inset 0 -2px 0 rgba(0, 0, 0, 0.3), 0 2px 0 #0a0705;
+}
+:root[data-theme="minecraft"] .launch-btn:disabled {
+  background: #3a2a1d;
+  color: #8d7c66;
+  border-color: #0a0705;
+  text-shadow: none;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06), 0 3px 0 #0a0705;
+}
+:root[data-theme="minecraft"] .launch-title {
+  font-size: 25px;
+  letter-spacing: 3px;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.42);
+}
+:root[data-theme="minecraft"] .launch-sub { opacity: 0.95; text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35); }
+:root[data-theme="minecraft"] .hero-note {
+  color: rgba(12, 14, 6, 0.72);
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+:root[data-theme="minecraft"] .hero-gear {
+  background: rgba(24, 16, 9, 0.55);
+  border: 2px solid #0a0705;
+  color: #f5eeda;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+}
+:root[data-theme="minecraft"] .hero-gear:hover { background: rgba(24, 16, 9, 0.8); color: #fff; }
+:root[data-theme="minecraft"] .hero-config { background: rgba(8, 5, 3, 0.74); }
+:root[data-theme="minecraft"] .hc-panel {
+  background: #1c130d;
+  border: 3px solid #0a0705;
+  box-shadow: 0 7px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.07);
+}
+:root[data-theme="minecraft"] .hc-close {
+  background: #3a2a1d;
+  border: 2px solid #0a0705;
+  color: var(--text-dim);
+}
+:root[data-theme="minecraft"] .hc-close:hover { background: #4a3624; color: #fff; }
+:root[data-theme="minecraft"] .hc-console { background: #15100b; border: 2px solid #0a0705; }
+
+/* Панели, карточки, новости */
+:root[data-theme="minecraft"] .panel,
+:root[data-theme="minecraft"] .news-card,
+:root[data-theme="minecraft"] .settings-section,
+:root[data-theme="minecraft"] .admin-card,
+:root[data-theme="minecraft"] .result-item,
+:root[data-theme="minecraft"] .theme-card {
+  background: #241a12;
+  border: 2px solid #0a0705;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.07), inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+}
+:root[data-theme="minecraft"] .panel-head .link:hover,
+:root[data-theme="minecraft"] .lp-news-head .link:hover { color: var(--accent); }
+:root[data-theme="minecraft"] .acct-name .badge.role,
+:root[data-theme="minecraft"] .badge.role { background: rgba(143, 212, 90, 0.18); color: #e7ffd0; }
+:root[data-theme="minecraft"] .server-ip {
+  background: #15100b;
+  border: 2px solid #0a0705;
+  color: var(--text-dim);
+}
+:root[data-theme="minecraft"] .server-ip button:hover { color: var(--accent); }
+:root[data-theme="minecraft"] .news-card.green .news-cover {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(143, 212, 90, 0.38), transparent 55%),
+    linear-gradient(135deg, #2a4720 0%, #14200e 72%);
+}
+:root[data-theme="minecraft"] .news-card.red .news-cover {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(232, 163, 60, 0.34), transparent 55%),
+    linear-gradient(135deg, #3f2a12 0%, #1d1207 72%);
+}
+:root[data-theme="minecraft"] .news-card.blue .news-cover {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(120, 180, 220, 0.34), transparent 55%),
+    linear-gradient(135deg, #16324a 0%, #0a1826 72%);
+}
+:root[data-theme="minecraft"] .news-tag { color: rgba(245, 238, 218, 0.58); }
+:root[data-theme="minecraft"] .news-big { color: rgba(255, 255, 255, 0.08); }
+:root[data-theme="minecraft"] .news-arrow {
+  background: rgba(10, 7, 5, 0.55);
+  border: 2px solid rgba(0, 0, 0, 0.4);
+}
+:root[data-theme="minecraft"] .news-card:hover .news-arrow { background: rgba(143, 212, 90, 0.35); }
+
+/* Кнопки, поля, страницы */
+:root[data-theme="minecraft"] .btn {
+  background: #3a2a1d;
+  border: 2px solid #0a0705;
+  color: var(--text);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 3px 0 #0a0705;
+}
+:root[data-theme="minecraft"] .btn:hover {
+  background: #4a3624;
+  border-color: #0a0705;
+  color: #fff;
+  transform: translateY(-1px);
+}
+:root[data-theme="minecraft"] .btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1), 0 1px 0 #0a0705;
+}
+:root[data-theme="minecraft"] .btn.primary {
+  background: linear-gradient(180deg, #a6e56e, #6cc23f 48%, #4b9a2b);
+  color: #fff;
+  border: 2px solid #0a0705;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.42);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 rgba(0, 0, 0, 0.25), 0 3px 0 #0a0705;
+}
+:root[data-theme="minecraft"] .btn.primary:hover { color: #fff; filter: brightness(1.05); }
+:root[data-theme="minecraft"] .btn.green {
+  background: #2f4a1e;
+  border: 2px solid #0a0705;
+  color: #c9f0a0;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1), inset 0 -3px 0 rgba(0, 0, 0, 0.3), 0 3px 0 #0a0705;
+}
+:root[data-theme="minecraft"] .btn.green:hover { background: #3a5c25; color: #e7ffd0; }
+:root[data-theme="minecraft"] input,
+:root[data-theme="minecraft"] select {
+  background: #15100b;
+  border: 2px solid #0a0705;
+  color: var(--text);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+:root[data-theme="minecraft"] input:focus,
+:root[data-theme="minecraft"] select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(143, 212, 90, 0.3), inset 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+:root[data-theme="minecraft"] input::placeholder { color: #75664f; }
+:root[data-theme="minecraft"] .page-title .grad {
+  background: linear-gradient(115deg, #e7ffd0 5%, #8fd45a 52%, #4e8a2c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+:root[data-theme="minecraft"] .page-title svg { stroke: var(--accent); }
+:root[data-theme="minecraft"] .theme-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft), 0 3px 0 #0a0705;
+}
+:root[data-theme="minecraft"] .theme-check {
+  background: var(--accent);
+  color: #17260c;
+  box-shadow: 0 0 0 2px #0a0705;
+}
+:root[data-theme="minecraft"] .switch {
+  background: #15100b;
+  border: 2px solid #0a0705;
+}
+:root[data-theme="minecraft"] .switch.on { background: linear-gradient(180deg, #a6e56e, #4f972f); }
+:root[data-theme="minecraft"] .switch::after {
+  background: #f5eeda;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+:root[data-theme="minecraft"] .result-item.selected {
+  border-color: var(--accent);
+  background: rgba(143, 212, 90, 0.1);
+  box-shadow: 0 0 0 2px rgba(143, 212, 90, 0.3);
+}
+:root[data-theme="minecraft"] .result-icon {
+  background: rgba(143, 212, 90, 0.12);
+  color: #a8e07a;
+}
+:root[data-theme="minecraft"] .result-meta .badge { background: rgba(255, 255, 255, 0.06); }
+:root[data-theme="minecraft"] .settings-section h3 { color: var(--text-mute); }
+:root[data-theme="minecraft"] .lp-footer { color: var(--text-mute); }
+:root[data-theme="minecraft"] .color-field { background: rgba(0, 0, 0, 0.22); border: 2px solid #0a0705; }
+:root[data-theme="minecraft"] .color-field input[type="color"] { border-radius: 0; }
+:root[data-theme="minecraft"] .color-field input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+:root[data-theme="minecraft"] .color-field input[type="color"]::-webkit-color-swatch { border-radius: 0; border: 2px solid #0a0705; }
+:root[data-theme="minecraft"] .color-preview { border: 2px solid #0a0705; background: #15100b; }
+:root[data-theme="minecraft"] .palette-chip { border: 2px solid #0a0705; }
+:root[data-theme="minecraft"] .palette-chip:hover { box-shadow: 0 3px 0 #0a0705; }
+
+/* Скроллбар */
+:root[data-theme="minecraft"] #content::-webkit-scrollbar { width: 12px; }
+:root[data-theme="minecraft"] #content::-webkit-scrollbar-thumb {
+  background: #4c3826;
+  border: 2px solid #1a120c;
+}
+:root[data-theme="minecraft"] #content::-webkit-scrollbar-thumb:hover { background: #6b5236; }
 </style>
 </head>
 <body>
@@ -2467,6 +2818,19 @@ function heroStars() {
   return out;
 }
 
+function heroMinecraftSky() {
+  return `<g fill="#ffffff" opacity="0.92">
+      <rect x="86" y="46" width="104" height="20"/>
+      <rect x="112" y="28" width="52" height="22"/>
+      <rect x="150" y="56" width="72" height="14"/>
+      <rect x="636" y="40" width="126" height="18"/>
+      <rect x="668" y="22" width="62" height="20"/>
+    </g>
+    <rect x="822" y="20" width="44" height="44" fill="#ffe680"/>
+    <rect y="262" width="900" height="38" fill="#4f8a2e"/>
+    <rect y="262" width="900" height="7" fill="#7ac94a"/>`;
+}
+
 function isoCube(x, y, s, top, left, right, stroke) {
   const w = (s * 0.87).toFixed(1);
   const h = (s * 0.5).toFixed(1);
@@ -2509,7 +2873,7 @@ async function saveLaunchConfig() {
   }
   const cfg = await window.pywebview.api.get_config();
   await window.pywebview.api.save_settings({
-    theme: cfg.theme || 'glass',
+    theme: cfg.theme || 'minecraft',
     ram,
     show_console,
     version: state.version,
@@ -2560,27 +2924,36 @@ async function renderLaunch() {
   const cfg = await window.pywebview.api.get_config();
   if (document.body.dataset.activePage !== 'launch') return;
   window.__savedNick = cfg.nickname || '';
-  window.__savedTheme = cfg.theme || 'glass';
+  window.__savedTheme = cfg.theme || 'minecraft';
   applyCustomColors(cfg.custom_accent, cfg.custom_bg);
   state.version = cfg.version || state.version;
   state.loader = cfg.modloader || state.loader;
 
   const stars = heroStars();
-  const isGlass = (cfg.theme || 'glass') === 'glass';
+  const themeId = cfg.theme || 'minecraft';
+  const isGlass = themeId === 'glass';
+  const isMC = themeId === 'minecraft';
+  const skyDecor = isMC ? heroMinecraftSky() : stars;
   const customAccent = _hexToRgb(cfg.custom_accent) ? cfg.custom_accent : '';
   const customBg = _hexToRgb(cfg.custom_bg) ? cfg.custom_bg : '';
-  let artBg = isGlass ? '#060b13' : '#070a10';
-  let blobA = isGlass ? '#2a5a8f' : '#6b4a12';
-  let blobB = isGlass ? '#12595c' : '#0d4a30';
-  let blobC = isGlass ? '#1b3050' : '#2a1d06';
-  let cubeLeft = isGlass
+  let artBg = isMC ? '#7fb7e0' : (isGlass ? '#060b13' : '#070a10');
+  let blobA = isMC ? '#69a83f' : (isGlass ? '#2a5a8f' : '#6b4a12');
+  let blobB = isMC ? '#427f28' : (isGlass ? '#12595c' : '#0d4a30');
+  let blobC = isMC ? '#6b4a2b' : (isGlass ? '#1b3050' : '#2a1d06');
+  let cubeLeft = isMC
+    ? isoCube(150, 172, 46, '#8ade57', '#5a3a22', '#7a5230', 'rgba(8,10,4,0.62)')
+      + isoCube(212, 212, 24, '#6cbe3f', '#4a2f1b', '#654126', 'rgba(8,10,4,0.55)')
+    : isGlass
     ? isoCube(150, 148, 38, '#dcecff', '#16273c', '#4d6d92', 'rgba(190,220,255,0.4)')
       + isoCube(202, 194, 20, '#8fb6e0', '#12202f', '#3f5a77', 'rgba(160,200,255,0.28)')
       + isoCube(118, 196, 14, '#b9d6ff', '#16273c', '#3f5a77', 'rgba(160,200,255,0.25)')
     : isoCube(150, 148, 38, '#f3cf86', '#3a2a0c', '#7a5a1f', 'rgba(255,214,140,0.35)')
       + isoCube(202, 194, 20, '#c99a45', '#2a1e08', '#6b4e1a', 'rgba(255,205,120,0.25)')
       + isoCube(118, 196, 14, '#e6b45c', '#2e2109', '#5e4415', 'rgba(255,205,120,0.2)');
-  let cubeRight = isGlass
+  let cubeRight = isMC
+    ? isoCube(748, 170, 40, '#8ade57', '#5a3a22', '#7a5230', 'rgba(8,10,4,0.62)')
+      + isoCube(690, 214, 20, '#6cbe3f', '#4a2f1b', '#654126', 'rgba(8,10,4,0.55)')
+    : isGlass
     ? isoCube(750, 146, 34, '#dbe9f7', '#3c4b5e', '#6d8199', 'rgba(255,255,255,0.24)')
       + isoCube(696, 190, 18, '#9fb2c6', '#2c3744', '#55677c', 'rgba(255,255,255,0.16)')
       + isoCube(618, 78, 11, '#7fe3ff', '#0b2b3a', '#1f6079', 'rgba(127,227,255,0.32)')
@@ -2644,7 +3017,7 @@ async function renderLaunch() {
             <ellipse cx="150" cy="150" rx="220" ry="130" fill="${blobA}" opacity="0.5" filter="url(#heroBlur)"/>
             <ellipse cx="770" cy="180" rx="180" ry="115" fill="${blobB}" opacity="0.38" filter="url(#heroBlur)"/>
             <ellipse cx="450" cy="330" rx="340" ry="125" fill="${blobC}" opacity="0.5" filter="url(#heroBlur)"/>
-            ${stars}
+            ${skyDecor}
             ${cubeLeft}
             ${cubeRight}
           </svg>
@@ -2896,6 +3269,7 @@ async function renderSettings() {
   const cfg = await window.pywebview.api.get_config();
   applyCustomColors(cfg.custom_accent, cfg.custom_bg);
   const themes = [
+    { id: 'minecraft', name: 'Minecraft', g1: '#8fd45a', g2: '#5a3a22' },
     { id: 'glass', name: 'Liquid Glass', g1: '#eef7ff', g2: '#8fbcff' },
     { id: 'lunar', name: 'Obsidian Gold', g1: '#f8dda0', g2: '#a9772e' },
     { id: 'purple', name: 'Purple Night', g1: '#a855f7', g2: '#ec4899' },
@@ -3189,7 +3563,7 @@ async function saveSettings() {
   const custom_bg = customOn ? (document.getElementById('custom-bg')?.value || '') : '';
   const cfg = await window.pywebview.api.get_config();
   await window.pywebview.api.save_settings({
-    theme: cfg.theme || 'glass',
+    theme: cfg.theme || 'minecraft',
     ram,
     show_console,
     version: state.version,
@@ -3204,11 +3578,11 @@ async function saveSettings() {
 window.addEventListener('pywebviewready', async () => {
   try {
     const cfg = await window.pywebview.api.get_config();
-    applyTheme(cfg.theme || 'glass');
+    applyTheme(cfg.theme || 'minecraft');
     applyCustomColors(cfg.custom_accent, cfg.custom_bg);
     state.version = cfg.version || state.version;
     state.loader = cfg.modloader || state.loader;
-  } catch (e) { applyTheme('glass'); }
+  } catch (e) { applyTheme('minecraft'); }
   showPage('launch');
   refreshAccount();
 });
