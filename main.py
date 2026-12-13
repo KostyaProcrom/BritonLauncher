@@ -8,6 +8,7 @@ import shutil
 import json
 import re
 import time
+import tempfile
 import requests
 import nbtlib
 from nbtlib import Compound, List, String, Byte
@@ -30,8 +31,10 @@ BASE_DIR = os.path.join(
     os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), ".britonlauncher"
 )
 os.makedirs(BASE_DIR, exist_ok=True)
-for folder in ["mods", "resourcepacks", "shaderpacks", "custom_menu"]:
+for folder in ["mods", "resourcepacks", "shaderpacks", "custom_menu", "update"]:
     os.makedirs(os.path.join(BASE_DIR, folder), exist_ok=True)
+
+UPDATE_DIR = os.path.join(BASE_DIR, "update")
 
 CUSTOM_MENU_PATH = os.path.join(BASE_DIR, "custom_menu", "index.html")
 if not os.path.exists(CUSTOM_MENU_PATH):
@@ -1026,20 +1029,141 @@ class Api:
 
     def check_updates(self):
         current = CURRENT_VERSION
+        frozen = bool(getattr(sys, "frozen", False))
         try:
             r = SESSION.get(UPDATE_URL, timeout=10)
             if r.status_code != 200:
-                return {"ok": False, "current": current}
+                return {"ok": False, "current": current, "frozen": frozen}
             data = r.json()
             latest = (data.get("tag_name") or "").lstrip("v")
             url = data.get("html_url", "")
             if not latest:
-                return {"ok": False, "current": current}
+                return {"ok": False, "current": current, "frozen": frozen}
+            asset, size = "", 0
+            for a in data.get("assets") or []:
+                name = (a.get("name") or "").lower()
+                if name.endswith(".exe"):
+                    asset = a.get("browser_download_url") or ""
+                    size = int(a.get("size") or 0)
+                    if "briton" in name:
+                        break
             available = _ver_tuple(latest) > _ver_tuple(current)
-            return {"ok": True, "latest": latest, "url": url,
-                    "update_available": available, "current": current}
+            return {"ok": True, "latest": latest, "url": url, "asset": asset,
+                    "size": size, "update_available": available,
+                    "current": current, "frozen": frozen}
         except Exception:
-            return {"ok": False, "current": current}
+            return {"ok": False, "current": current, "frozen": frozen}
+
+    def download_update(self):
+        info = self.check_updates()
+        if not info.get("ok"):
+            return {"ok": False, "error": "Не удалось проверить обновления"}
+        if not info.get("update_available"):
+            return {"ok": False, "error": "Обновлений нет — версия актуальна"}
+        asset = info.get("asset")
+        if not asset:
+            return {"ok": False, "url": info.get("url"),
+                    "error": "В релизе нет файла BritonLauncher.exe — скачай вручную"}
+        os.makedirs(UPDATE_DIR, exist_ok=True)
+        target = os.path.join(UPDATE_DIR, "BritonLauncher.exe")
+        tmp = target + ".part"
+        try:
+            done = 0
+            last = -1
+            with SESSION.get(asset, stream=True, timeout=90, allow_redirects=True) as r:
+                r.raise_for_status()
+                total = int(r.headers.get("content-length") or info.get("size") or 0)
+                with open(tmp, "wb") as f:
+                    for chunk in r.iter_content(262144):
+                        if not chunk:
+                            continue
+                        f.write(chunk)
+                        done += len(chunk)
+                        if total:
+                            pct = min(99, int(done * 100 / total))
+                            if pct != last:
+                                last = pct
+                                self._safe_eval(f"setUpdateProgress({pct});")
+            if done < 10 * 1024 * 1024:
+                raise ValueError("файл обновления слишком маленький")
+            with open(tmp, "rb") as f:
+                if f.read(2) != b"MZ":
+                    raise ValueError("скачанный файл повреждён")
+            os.replace(tmp, target)
+            return {"ok": True, "path": target, "latest": info.get("latest")}
+        except Exception as e:
+            try:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+            except Exception:
+                pass
+            return {"ok": False, "error": f"Не удалось скачать обновление: {e}"}
+
+    def apply_update(self):
+        current = CURRENT_VERSION
+        if not getattr(sys, "frozen", False):
+            return {"ok": False, "error": "Лаунчер запущен из исходников — обнови вручную",
+                    "url": f"https://github.com/{GITHUB_REPO}/releases/latest"}
+        new_exe = os.path.join(UPDATE_DIR, "BritonLauncher.exe")
+        if not os.path.exists(new_exe):
+            return {"ok": False, "error": "Обновление ещё не скачано — нажми «Обновить»"}
+        exe = os.path.abspath(sys.executable)
+        exe_dir = os.path.dirname(exe)
+        try:
+            fd, probe = tempfile.mkstemp(prefix=".bl_probe_", dir=exe_dir)
+            os.close(fd)
+            os.remove(probe)
+        except Exception:
+            return {"ok": False, "error": "Нет прав на запись рядом с лаунчером — обнови вручную",
+                    "url": f"https://github.com/{GITHUB_REPO}/releases/latest"}
+        cmd_path = os.path.join(UPDATE_DIR, "apply_update.cmd")
+        script = (
+            "@echo off\r\n"
+            "chcp 65001 >nul\r\n"
+            "ping 127.0.0.1 -n 3 >nul\r\n"
+            "set /a tries=0\r\n"
+            ":retry\r\n"
+            f'move /y "{new_exe}" "{exe}" >nul 2>&1\r\n'
+            "if not errorlevel 1 goto launch\r\n"
+            "set /a tries+=1\r\n"
+            "if %tries% geq 40 goto failed\r\n"
+            "ping 127.0.0.1 -n 2 >nul\r\n"
+            "goto retry\r\n"
+            ":launch\r\n"
+            f'start "" "{exe}"\r\n'
+            'del "%~f0" >nul 2>&1\r\n'
+            "exit /b 0\r\n"
+            ":failed\r\n"
+            f'start "" "{exe}"\r\n'
+            'del "%~f0" >nul 2>&1\r\n'
+            "exit /b 1\r\n"
+        )
+        try:
+            with open(cmd_path, "w", encoding="utf-8", newline="") as f:
+                f.write(script)
+            flags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+            subprocess.Popen(["cmd", "/c", cmd_path], cwd=UPDATE_DIR,
+                             creationflags=flags, close_fds=True)
+        except Exception as e:
+            return {"ok": False, "error": f"Не удалось запустить установку: {e}"}
+
+        def _restart():
+            time.sleep(1.2)
+            try:
+                with _cfg_lock:
+                    save_config(config)
+            except Exception:
+                pass
+            try:
+                if self._window:
+                    self._window.destroy()
+            except Exception:
+                pass
+            time.sleep(0.4)
+            os._exit(0)
+
+        threading.Thread(target=_restart, daemon=True).start()
+        return {"ok": True, "current": current}
 
     def open_url(self, url):
         if url:
@@ -1158,6 +1282,12 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px v
 .switch.on::after { left: 25px; }
 .menu-pack-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
 .menu-pack-actions .btn { flex: 1 1 160px; }
+.update-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.update-info { flex: 1 1 220px; min-width: 0; }
+.update-title { font-size: 13px; font-weight: 700; }
+.update-status { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.update-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.update-actions .btn { min-width: 120px; }
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
 .theme-card { position: relative; padding: 10px; background: var(--bg); border: 2px solid transparent; border-radius: 14px; cursor: pointer; transition: all 0.18s; text-align: center; }
 .theme-card:hover { transform: translateY(-2px); border-color: var(--accent); }
@@ -1226,7 +1356,12 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px v
 .tb-icon:hover { background: #171c25; color: var(--text); }
 .tb-icon .ico { width: 17px; height: 17px; }
 .tb-icon .ping { position: absolute; top: 7px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 6px var(--orange); }
-.tb-version { font-size: 10px; font-weight: 800; color: var(--text-mute); padding: 3px 7px; border-radius: 999px; background: #141922; border: 1px solid var(--line); margin-right: 2px; }
+.tb-version { font-family: inherit; font-size: 10px; font-weight: 800; color: var(--text-mute); padding: 3px 7px; border-radius: 999px; background: #141922; border: 1px solid var(--line); margin-right: 2px; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+.tb-version:hover { color: var(--text); border-color: var(--accent); }
+.tb-update-btn { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; margin-right: 4px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.tb-update-btn .ico { width: 13px; height: 13px; }
+.tb-update-btn:hover { background: var(--accent); color: var(--on-accent, #08121f); }
+.tb-update-btn:disabled { opacity: 0.8; cursor: default; }
 .title-account { margin: 0 2px 0 4px; display: flex; align-items: center; gap: 7px; padding: 4px 10px 4px 4px; border-radius: 999px; background: #141922; border: 1px solid var(--line); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; }
 .title-account:hover { border-color: #2e3644; background: #171d27; }
 .title-account .avatar { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #22c55e, #0f7a3a); display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; flex-shrink: 0; }
@@ -2099,6 +2234,15 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
   border: 2px solid var(--mc-edge);
   color: var(--text-dim);
 }
+:root[data-theme="minecraft"] .tb-version:hover { border-color: var(--accent); color: var(--text); }
+:root[data-theme="minecraft"] .tb-update-btn {
+  height: 28px;
+  border: 2px solid var(--mc-edge);
+  background: linear-gradient(180deg, var(--ice-hi), var(--accent));
+  color: var(--on-accent);
+  box-shadow: 0 2px 0 var(--mc-edge), inset 0 2px 0 rgba(255, 255, 255, 0.32);
+}
+:root[data-theme="minecraft"] .tb-update-btn:hover { filter: brightness(1.06); background: linear-gradient(180deg, var(--ice-hi), var(--accent)); color: var(--on-accent); }
 :root[data-theme="minecraft"] .rail-item:hover,
 :root[data-theme="minecraft"] .tb-icon:hover,
 :root[data-theme="minecraft"] .tb-back:hover,
@@ -2403,13 +2547,13 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
         <span class="tb-crumb" id="tb-crumb">Launchpad</span>
       </div>
       <div class="tb-right">
-        <span class="tb-version">v3.11.0</span>
+        <button class="tb-version" id="tb-version" onclick="openUpdate()" title="Проверить обновления">v3.11.0</button>
+        <button class="tb-update-btn" id="tb-update-btn" style="display:none" onclick="startUpdate()" title="Скачать и установить обновление">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 21h16"/></svg>
+          <span id="tb-update-label">Обновить</span>
+        </button>
         <button class="tb-icon" onclick="focusSearch()" title="Поиск модов">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </button>
-        <button class="tb-icon" id="tb-update" onclick="openUpdate()" title="Обновления">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span class="ping" id="tb-update-dot" style="display:none"></span>
         </button>
         <button class="tb-icon" onclick="showPage('settings')" title="Настройки">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -2970,13 +3114,102 @@ function focusSearch() {
   });
 }
 
-function openUpdate() {
-  const up = window.__update;
-  if (up && up.ok && up.update_available) {
-    window.pywebview.api.open_url('https://github.com/KostyaProcrom/BritonLauncher/releases/latest');
-  } else {
-    showToast('Обновлений нет — версия актуальна');
+let updateBusy = false;
+
+function setUpdateProgress(pct) {
+  const label = document.getElementById('tb-update-label');
+  if (label) label.textContent = `${pct}%`;
+  const status = document.getElementById('update-status');
+  if (status) { status.textContent = `Загрузка обновления… ${pct}%`; status.style.color = 'var(--orange)'; }
+}
+
+function setUpdateBusy(busy, text) {
+  updateBusy = busy;
+  const tb = document.getElementById('tb-update-btn');
+  const inst = document.getElementById('update-install-btn');
+  const chk = document.getElementById('update-check-btn');
+  if (tb) {
+    tb.disabled = busy;
+    const l = document.getElementById('tb-update-label');
+    if (l && text) l.textContent = text;
   }
+  if (inst) { inst.disabled = busy; if (text) inst.textContent = text; }
+  if (chk) chk.disabled = busy;
+}
+
+function applyUpdateState(up) {
+  window.__update = up || null;
+  const btn = document.getElementById('tb-update-btn');
+  const status = document.getElementById('update-status');
+  const inst = document.getElementById('update-install-btn');
+  const ver = document.getElementById('update-version-line');
+  const has = !!(up && up.ok && up.update_available);
+  const cur = (up && up.current) || '3.11.0';
+  if (btn) {
+    btn.style.display = has ? '' : 'none';
+    btn.title = has ? `Доступно обновление v${up.latest} — скачать и установить` : '';
+    const l = document.getElementById('tb-update-label');
+    if (l && !updateBusy) l.textContent = 'Обновить';
+  }
+  if (ver) ver.textContent = 'Установлена версия v' + cur;
+  if (inst) { inst.style.display = has ? '' : 'none'; if (!updateBusy) inst.textContent = 'Обновить'; }
+  if (status) {
+    if (!up || !up.ok) { status.textContent = 'Не удалось проверить обновления'; status.style.color = 'var(--red)'; }
+    else if (has) { status.textContent = `Доступно обновление v${up.latest}`; status.style.color = 'var(--orange)'; }
+    else { status.textContent = 'Установлена последняя версия'; status.style.color = 'var(--green)'; }
+  }
+}
+
+async function checkUpdatesManual(notify) {
+  if (updateBusy) return window.__update || null;
+  const status = document.getElementById('update-status');
+  if (status) { status.textContent = 'Проверяю обновления…'; status.style.color = 'var(--text-dim)'; }
+  let up = null;
+  try { up = await window.pywebview.api.check_updates(); } catch (e) { up = null; }
+  applyUpdateState(up);
+  if (notify !== false) {
+    if (up && up.ok && up.update_available) showToast('Доступно обновление v' + up.latest);
+    else if (up && up.ok) showToast('Обновлений нет — версия актуальна');
+    else showToast('Не удалось проверить обновления');
+  }
+  return up;
+}
+
+async function startUpdate() {
+  if (updateBusy) return;
+  let up = window.__update;
+  if (!up || !up.ok || !up.update_available) up = await checkUpdatesManual(false);
+  if (!up || !up.ok) { showToast('Не удалось проверить обновления'); return; }
+  if (!up.update_available) { showToast('Обновлений нет — версия актуальна'); return; }
+  if (up.frozen === false) {
+    showToast('Лаунчер запущен из исходников — открываю страницу релизов');
+    window.pywebview.api.open_url(up.url || 'https://github.com/KostyaProcrom/BritonLauncher/releases/latest');
+    return;
+  }
+  setUpdateBusy(true, 'Загрузка…');
+  let res = null;
+  try { res = await window.pywebview.api.download_update(); } catch (e) { res = { ok: false, error: String(e) }; }
+  if (!res || !res.ok) {
+    setUpdateBusy(false, 'Обновить');
+    showToast((res && res.error) || 'Не удалось скачать обновление');
+    if (res && res.url) window.pywebview.api.open_url(res.url);
+    return;
+  }
+  setUpdateBusy(true, 'Установка…');
+  const status = document.getElementById('update-status');
+  if (status) { status.textContent = 'Устанавливаю… лаунчер перезапустится'; status.style.color = 'var(--orange)'; }
+  let res2 = null;
+  try { res2 = await window.pywebview.api.apply_update(); } catch (e) { res2 = { ok: false, error: String(e) }; }
+  if (!res2 || !res2.ok) {
+    setUpdateBusy(false, 'Обновить');
+    showToast((res2 && res2.error) || 'Не удалось установить обновление');
+    if (res2 && res2.url) window.pywebview.api.open_url(res2.url);
+  }
+}
+
+function openUpdate() {
+  // Клик по версии: только проверяем обновления, установка — отдельной кнопкой
+  checkUpdatesManual(true);
 }
 
 function openReleases() {
@@ -3204,9 +3437,7 @@ async function renderLaunch() {
 
   window.pywebview.api.check_updates().then(up => {
     if (launchGen !== gen) return;
-    window.__update = up;
-    const dot = document.getElementById('tb-update-dot');
-    if (dot) dot.style.display = up.ok && up.update_available ? 'block' : 'none';
+    applyUpdateState(up);
     if (up.ok && up.update_available) {
       setStatus('Доступно обновление v' + up.latest, 'var(--orange)', '⏳');
     } else if (up.ok) {
@@ -3458,10 +3689,26 @@ async function renderSettings() {
       <div class="page-status">Работает на 1.20.1 и новее. Лаунчер сам включит пак в options.txt; если игра уже запущена — перезапусти её.</div>
     </div>
 
+    <div class="settings-section" style="margin-top:14px;">
+      <h3>Обновления</h3>
+      <div class="update-row">
+        <div class="update-info">
+          <div class="update-title" id="update-version-line">Установлена версия v3.11.0</div>
+          <div class="update-status" id="update-status">Проверяю обновления...</div>
+        </div>
+        <div class="update-actions">
+          <button class="btn" id="update-check-btn" onclick="checkUpdatesManual(true)">Проверить</button>
+          <button class="btn primary" id="update-install-btn" style="display:none" onclick="startUpdate()">Обновить</button>
+        </div>
+      </div>
+    </div>
+
     <button class="btn primary full" onclick="saveSettings()">Сохранить настройки</button>`;
   updateColorPreview(accentVal, bgVal);
   markActivePalette(customOn ? accentVal : '', customOn ? bgVal : '');
   refreshMenuPackStatus();
+  if (window.__update) applyUpdateState(window.__update);
+  else checkUpdatesManual(false);
 }
 
 function applyMenuPackStatus(st) {
