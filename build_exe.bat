@@ -40,6 +40,8 @@ echo Building BritonLauncher.exe ...
   --hidden-import clr ^
   --hidden-import webview.platforms.edgechromium ^
   --add-data "assets\BritonMenu.zip;assets" ^
+  --add-data "assets\BritonVisuals.jar;assets" ^
+  --add-data "assets\fabric-api.jar;assets" ^
   main.py
 if errorlevel 1 (
     echo Build failed. See output above.

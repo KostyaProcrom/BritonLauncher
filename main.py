@@ -16,7 +16,7 @@ import webbrowser
 import tkinter as tk
 from tkinter.scrolledtext import ScrolledText
 
-CURRENT_VERSION = "3.11.0"
+CURRENT_VERSION = "3.12.0"
 GITHUB_REPO = "KostyaProcrom/BritonLauncher"
 UPDATE_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 
@@ -60,11 +60,29 @@ OPTIONS_PATH = os.path.join(BASE_DIR, "options.txt")
 MENU_PACK_NAME = "BritonMenu.zip"
 MENU_PACK_PATH = os.path.join(BASE_DIR, "resourcepacks", MENU_PACK_NAME)
 
+BV_JAR_NAME = "BritonVisuals-1.0.0.jar"
+BV_PATH = os.path.join(BASE_DIR, "mods", BV_JAR_NAME)
+BV_OFF_PATH = BV_PATH + ".disabled"
+BV_MINECRAFT = "1.21.11"
+FABRIC_API_JAR = "fabric-api-0.141.7+1.21.11.jar"
+FABRIC_API_PATH = os.path.join(BASE_DIR, "mods", FABRIC_API_JAR)
+
 
 def bundled_asset(*parts):
     """Путь к файлу, вложенному в .exe (PyInstaller) или лежащему рядом с main.py."""
     base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
     return os.path.join(base, *parts)
+
+
+def _has_fabric_api():
+    try:
+        for name in os.listdir(os.path.join(BASE_DIR, "mods")):
+            low = name.lower()
+            if low.startswith("fabric-api") and low.endswith(".jar"):
+                return True
+    except Exception:
+        pass
+    return False
 
 
 def _read_options_lines():
@@ -545,6 +563,61 @@ class Api:
     def open_resourcepacks_folder(self):
         try:
             path = os.path.dirname(MENU_PACK_PATH)
+            os.makedirs(path, exist_ok=True)
+            os.startfile(path)
+            return {"ok": True, "path": path}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    # ---------- BritonVisuals (BV) ----------
+    def get_bv_status(self):
+        return {
+            "ok": True,
+            "installed": os.path.exists(BV_PATH) or os.path.exists(BV_OFF_PATH),
+            "enabled": os.path.exists(BV_PATH),
+            "fabric_api": _has_fabric_api(),
+            "minecraft": BV_MINECRAFT,
+            "path": BV_PATH,
+            "name": BV_JAR_NAME,
+        }
+
+    def set_bv_enabled(self, enabled, version=None, loader=None):
+        enabled = bool(enabled)
+        if enabled:
+            lc = (loader or config.get("modloader") or "").strip().lower()
+            ver = (version or config.get("version") or "").strip()
+            if lc != "fabric" or ver != BV_MINECRAFT:
+                return {"ok": False,
+                        "error": f"BritonVisuals работает только на Fabric {BV_MINECRAFT}. "
+                                 f"Выбери Fabric {BV_MINECRAFT} и попробуй снова."}
+            src = bundled_asset("assets", "BritonVisuals.jar")
+            if not os.path.exists(src):
+                return {"ok": False, "error": "BritonVisuals не найден в сборке лаунчера"}
+            try:
+                os.makedirs(os.path.dirname(BV_PATH), exist_ok=True)
+                if os.path.exists(BV_OFF_PATH):
+                    os.replace(BV_OFF_PATH, BV_PATH)
+                elif not os.path.exists(BV_PATH):
+                    shutil.copyfile(src, BV_PATH)
+                if not _has_fabric_api():
+                    api_src = bundled_asset("assets", "fabric-api.jar")
+                    if os.path.exists(api_src):
+                        shutil.copyfile(api_src, FABRIC_API_PATH)
+            except Exception as e:
+                return {"ok": False, "error": f"Не удалось включить BritonVisuals: {e}"}
+            self._set_status("BritonVisuals включён", "#22c55e", "✅")
+        else:
+            try:
+                if os.path.exists(BV_PATH):
+                    os.replace(BV_PATH, BV_OFF_PATH)
+            except Exception as e:
+                return {"ok": False, "error": f"Не удалось выключить BritonVisuals: {e}"}
+            self._set_status("BritonVisuals выключен", "#8b949e", "⏸")
+        return self.get_bv_status()
+
+    def open_mods_folder(self):
+        try:
+            path = os.path.join(BASE_DIR, "mods")
             os.makedirs(path, exist_ok=True)
             os.startfile(path)
             return {"ok": True, "path": path}
@@ -1362,6 +1435,12 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px v
 .tb-update-btn .ico { width: 13px; height: 13px; }
 .tb-update-btn:hover { background: var(--accent); color: var(--on-accent, #08121f); }
 .tb-update-btn:disabled { opacity: 0.8; cursor: default; }
+.tb-bv { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; margin-right: 4px; border: 1px solid var(--line); border-radius: 8px; background: #141922; color: var(--text-mute); font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.tb-bv:hover { color: var(--text); border-color: var(--accent); }
+.tb-bv.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.tb-bv-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.45; transition: opacity 0.15s; }
+.tb-bv.on .tb-bv-dot { opacity: 1; box-shadow: 0 0 6px currentColor; }
+.tb-bv:disabled { opacity: 0.7; cursor: default; }
 .title-account { margin: 0 2px 0 4px; display: flex; align-items: center; gap: 7px; padding: 4px 10px 4px 4px; border-radius: 999px; background: #141922; border: 1px solid var(--line); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; }
 .title-account:hover { border-color: #2e3644; background: #171d27; }
 .title-account .avatar { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #22c55e, #0f7a3a); display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; flex-shrink: 0; }
@@ -2243,6 +2322,18 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
   box-shadow: 0 2px 0 var(--mc-edge), inset 0 2px 0 rgba(255, 255, 255, 0.32);
 }
 :root[data-theme="minecraft"] .tb-update-btn:hover { filter: brightness(1.06); background: linear-gradient(180deg, var(--ice-hi), var(--accent)); color: var(--on-accent); }
+:root[data-theme="minecraft"] .tb-bv {
+  height: 28px;
+  border: 2px solid var(--mc-edge);
+  background: var(--panel-2);
+  color: var(--text-dim);
+}
+:root[data-theme="minecraft"] .tb-bv.on {
+  background: linear-gradient(180deg, var(--ice-hi), var(--accent));
+  color: var(--on-accent);
+  border-color: var(--mc-edge);
+  box-shadow: 0 2px 0 var(--mc-edge), inset 0 2px 0 rgba(255, 255, 255, 0.32);
+}
 :root[data-theme="minecraft"] .rail-item:hover,
 :root[data-theme="minecraft"] .tb-icon:hover,
 :root[data-theme="minecraft"] .tb-back:hover,
@@ -2530,7 +2621,7 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
       <button class="rail-item" data-page="settings" onclick="showPage('settings')" title="Настройки">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
-      <div class="rail-ver">v3.11.0</div>
+      <div class="rail-ver">v3.12.0</div>
     </div>
   </aside>
 
@@ -2547,7 +2638,10 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
         <span class="tb-crumb" id="tb-crumb">Launchpad</span>
       </div>
       <div class="tb-right">
-        <button class="tb-version" id="tb-version" onclick="openUpdate()" title="Проверить обновления">v3.11.0</button>
+        <button class="tb-bv" id="tb-bv" onclick="toggleBV()" title="BritonVisuals — визуальный мод (Fabric 1.21.11)">
+          <span class="tb-bv-dot"></span>BV
+        </button>
+        <button class="tb-version" id="tb-version" onclick="openUpdate()" title="Проверить обновления">v3.12.0</button>
         <button class="tb-update-btn" id="tb-update-btn" style="display:none" onclick="startUpdate()" title="Скачать и установить обновление">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 21h16"/></svg>
           <span id="tb-update-label">Обновить</span>
@@ -3144,7 +3238,7 @@ function applyUpdateState(up) {
   const inst = document.getElementById('update-install-btn');
   const ver = document.getElementById('update-version-line');
   const has = !!(up && up.ok && up.update_available);
-  const cur = (up && up.current) || '3.11.0';
+  const cur = (up && up.current) || '3.12.0';
   if (btn) {
     btn.style.display = has ? '' : 'none';
     btn.title = has ? `Доступно обновление v${up.latest} — скачать и установить` : '';
@@ -3347,7 +3441,7 @@ async function renderLaunch() {
               <span class="launch-sub">BritonLauncher <b id="launch-version">${escapeHtml(state.version)}</b><span class="sep">•</span><span id="launch-loader">${escapeHtml(state.loader)}</span></span>
             </button>
           </div>
-          <div class="hero-note">v3.11.0 · BritonLauncher</div>
+          <div class="hero-note">v3.12.0 · BritonLauncher</div>
           <button class="hero-gear" onclick="toggleLaunchConfig()" title="Настройки запуска">
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
@@ -3434,6 +3528,7 @@ async function renderLaunch() {
   updateLaunchSub();
   refreshAccount();
   loadVersionOptions(cfg.version, gen);
+  refreshBVStatus();
 
   window.pywebview.api.check_updates().then(up => {
     if (launchGen !== gen) return;
@@ -3627,7 +3722,7 @@ async function renderSettings() {
 
   document.getElementById('content').innerHTML = `
     <div class="page-title"><span class="grad">Настройки</span></div>
-    <div class="page-sub">BritonLauncher v3.11.0</div>
+    <div class="page-sub">BritonLauncher v3.12.0</div>
 
     <div class="settings-section" style="margin-bottom:14px;">
       <h3>Тема оформления</h3>
@@ -3690,10 +3785,23 @@ async function renderSettings() {
     </div>
 
     <div class="settings-section" style="margin-top:14px;">
+      <h3>BritonVisuals (BV)</h3>
+      <div class="switch-row">
+        <span>Визуальный мод: HUD, ClickGUI, кастомное меню</span>
+        <div id="bv-switch" class="switch" onclick="toggleBVFromSettings(this)"></div>
+      </div>
+      <div class="page-status" id="bv-status">Проверяю...</div>
+      <div class="menu-pack-actions">
+        <button class="btn" onclick="openModsFolder()">Открыть папку модов</button>
+      </div>
+      <div class="page-status">Работает на Fabric 1.21.11. При включении лаунчер кладёт BritonVisuals и Fabric API в папку модов, при выключении — убирает мод из игры.</div>
+    </div>
+
+    <div class="settings-section" style="margin-top:14px;">
       <h3>Обновления</h3>
       <div class="update-row">
         <div class="update-info">
-          <div class="update-title" id="update-version-line">Установлена версия v3.11.0</div>
+          <div class="update-title" id="update-version-line">Установлена версия v3.12.0</div>
           <div class="update-status" id="update-status">Проверяю обновления...</div>
         </div>
         <div class="update-actions">
@@ -3707,6 +3815,7 @@ async function renderSettings() {
   updateColorPreview(accentVal, bgVal);
   markActivePalette(customOn ? accentVal : '', customOn ? bgVal : '');
   refreshMenuPackStatus();
+  refreshBVStatus();
   if (window.__update) applyUpdateState(window.__update);
   else checkUpdatesManual(false);
 }
@@ -3773,6 +3882,76 @@ async function installMenuPack() {
 async function openResourcepacksFolder() {
   try {
     const res = await window.pywebview.api.open_resourcepacks_folder();
+    if (res && res.ok === false) showToast('Ошибка: ' + res.error);
+  } catch (e) {
+    showToast('Ошибка: ' + (e && e.message ? e.message : e));
+  }
+}
+
+// ---------- BritonVisuals (BV) ----------
+async function refreshBVStatus() {
+  try {
+    const st = await window.pywebview.api.get_bv_status();
+    applyBVStatus(st);
+  } catch (e) {
+    const status = document.getElementById('bv-status');
+    if (status) { status.textContent = 'Не удалось проверить BritonVisuals'; status.style.color = 'var(--red)'; }
+  }
+}
+
+function applyBVStatus(st) {
+  window.__bv = st || null;
+  const on = !!(st && st.enabled);
+  const btn = document.getElementById('tb-bv');
+  if (btn) {
+    btn.classList.toggle('on', on);
+    btn.title = on ? 'BritonVisuals включён — нажми, чтобы выключить'
+                   : 'BritonVisuals выключен — нажми, чтобы включить';
+  }
+  const sw = document.getElementById('bv-switch');
+  if (sw) sw.classList.toggle('on', on);
+  const status = document.getElementById('bv-status');
+  if (status) {
+    if (on) {
+      status.textContent = 'Включён · Fabric 1.21.11';
+      status.style.color = 'var(--green)';
+    } else if (st && st.installed) {
+      status.textContent = 'Выключен — мод не загружается в игре';
+      status.style.color = 'var(--text-dim)';
+    } else {
+      status.textContent = 'Не установлен';
+      status.style.color = 'var(--text-dim)';
+    }
+  }
+}
+
+async function setBV(want) {
+  if (window.__bvBusy) return;
+  window.__bvBusy = true;
+  const btn = document.getElementById('tb-bv');
+  if (btn) btn.disabled = true;
+  const status = document.getElementById('bv-status');
+  if (status) { status.textContent = want ? 'Включаю BritonVisuals...' : 'Выключаю BritonVisuals...'; status.style.color = 'var(--orange)'; }
+  try {
+    const st = await window.pywebview.api.set_bv_enabled(want, state.version, state.loader);
+    if (!st || st.ok === false) throw new Error((st && st.error) || 'нет ответа');
+    applyBVStatus(st);
+    showToast(st.enabled ? 'BritonVisuals включён' : 'BritonVisuals выключен');
+  } catch (e) {
+    showToast((e && e.message ? e.message : e) || 'Не удалось переключить BritonVisuals');
+    await refreshBVStatus();
+  } finally {
+    window.__bvBusy = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+function toggleBV() { setBV(!(window.__bv && window.__bv.enabled)); }
+function toggleBVFromSettings() { setBV(!(window.__bv && window.__bv.enabled)); }
+
+async function openModsFolder() {
+  try {
+    const res = await window.pywebview.api.open_mods_folder();
     if (res && res.ok === false) showToast('Ошибка: ' + res.error);
   } catch (e) {
     showToast('Ошибка: ' + (e && e.message ? e.message : e));
@@ -3936,7 +4115,7 @@ if __name__ == "__main__":
         pass
     api = Api()
     window = webview.create_window(
-        "BritonLauncher v3.11.0",
+        "BritonLauncher v3.12.0",
         html=HTML,
         js_api=api,
         width=1280,

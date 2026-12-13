@@ -11,6 +11,7 @@
 - 🎮 **Офлайн-режим** — можно играть по нику без аккаунта.
 - 🧩 **Fabric и Forge** — установка модлоадеров одной кнопкой под выбранную версию.
 - 📦 **Modrinth внутри** — поиск и установка модов, ресурспаков и шейдеров.
+- 🧿 **BritonVisuals (BV)** — встроенный визуальный мод для Fabric 1.21.11 (HUD, ClickGUI, кастомное меню): включается и выключается кнопкой **BV** в шапке или в настройках.
 - 🎚️ **Любая релизная версия** Minecraft и настройка оперативной памяти (`4G`, `2048M`).
 - 🎨 **9 тем оформления** (включая пиксельную Minecraft и Liquid Glass), свои цвета акцента и фона, готовые палитры и брендовое меню Minecraft (ресурспак с фоном, логотипом и сплэшами).
 - 🖥️ **Отдельное окно консоли** с логами игры.
@@ -53,6 +54,8 @@ pyinstaller --noconfirm --onefile --windowed ^
   --collect-all webview ^
   --collect-all minecraft_launcher_lib ^
   --add-data "assets\BritonMenu.zip;assets" ^
+  --add-data "assets\BritonVisuals.jar;assets" ^
+  --add-data "assets\fabric-api.jar;assets" ^
   main.py
 ```
 
@@ -77,6 +80,22 @@ pyinstaller --noconfirm --onefile --windowed ^
 pip install pillow numpy
 python tools/build_menu_pack.py
 ```
+
+## BritonVisuals (BV)
+
+В лаунчер встроен клиентский мод `assets/BritonVisuals.jar` (BritonVisuals 1.0.0)
+для **Fabric 1.21.11**: HUD-модули, ClickGUI, редактор HUD, PvP-утилиты и кастомное
+главное меню. Вместе с ним в сборку входит Fabric API (`assets/fabric-api.jar`).
+
+- Включение и выключение: кнопка **BV** в шапке или **Настройки → BritonVisuals (BV)**.
+- При включении лаунчер копирует мод в `%LOCALAPPDATA%\.britonlauncher\mods` и, если
+  Fabric API ещё нет, кладёт туда же совместимую версию.
+- При выключении jar переименовывается в `.disabled` — Minecraft его не загружает,
+  а включение возвращает файл обратно.
+- Переключатель работает только при выборе **Fabric 1.21.11** — на других версиях
+  мод несовместим, и лаунчер подскажет это в уведомлении.
+- Настройки самого мода и позиции HUD хранятся в `config/britonvisuals.json` внутри
+  папки игры.
 
 ## Аккаунты и вход через сайт
 
