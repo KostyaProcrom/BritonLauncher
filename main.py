@@ -2023,6 +2023,13 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
   --ice: #a8e07a;
   --ice-hi: #e7ffd0;
   --ice-lo: #4e8a2c;
+  --mc-edge: #0a0705;
+  --mc-frame: #221810;
+  --mc-deep: #1c130d;
+  --mc-input: #15100b;
+  --mc-btn: #3a2a1d;
+  --mc-btn-hover: #4a3624;
+  --mc-note: rgba(12, 14, 6, 0.72);
   --body-bg:
     linear-gradient(180deg, rgba(94, 160, 60, 0.20) 0%, transparent 32%),
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.11) 0 2px, transparent 2px 34px),
@@ -2073,51 +2080,52 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
 /* Каркас */
 :root[data-theme="minecraft"] .rail,
 :root[data-theme="minecraft"] #titlebar {
-  background: #221810;
-  border-color: #0a0705;
+  background: var(--mc-frame);
+  border-color: var(--mc-edge);
 }
 :root[data-theme="minecraft"] #titlebar {
-  border-bottom: 3px solid #0a0705;
+  border-bottom: 3px solid var(--mc-edge);
   box-shadow: inset 0 -3px 0 rgba(255, 255, 255, 0.05);
 }
-:root[data-theme="minecraft"] .rail { border-right: 3px solid #0a0705; }
+:root[data-theme="minecraft"] .rail { border-right: 3px solid var(--mc-edge); }
 :root[data-theme="minecraft"] .rail-logo,
 :root[data-theme="minecraft"] .tb-brand .brand-logo {
-  box-shadow: 0 0 0 2px #0a0705, 0 3px 0 rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 2px var(--mc-edge), 0 3px 0 rgba(0, 0, 0, 0.6);
 }
-:root[data-theme="minecraft"] .tb-brand .name b { color: #c9f0a0; }
+:root[data-theme="minecraft"] .tb-brand .name b { color: var(--ice-hi); }
+:root[data-theme="minecraft"] .tb-crumb { color: var(--text); }
 :root[data-theme="minecraft"] .tb-version {
-  background: #2e2218;
-  border: 2px solid #0a0705;
-  color: #cbb894;
+  background: var(--panel-2);
+  border: 2px solid var(--mc-edge);
+  color: var(--text-dim);
 }
 :root[data-theme="minecraft"] .rail-item:hover,
 :root[data-theme="minecraft"] .tb-icon:hover,
 :root[data-theme="minecraft"] .tb-back:hover,
 :root[data-theme="minecraft"] .win-btn:hover {
-  background: rgba(143, 212, 90, 0.12);
+  background: var(--accent-soft);
   color: var(--text);
 }
 :root[data-theme="minecraft"] .rail-item.active {
-  background: rgba(143, 212, 90, 0.20);
-  color: #e7ffd0;
-  box-shadow: inset 0 0 0 2px #0a0705, inset 0 2px 0 rgba(255, 255, 255, 0.14);
+  background: var(--accent-soft);
+  color: var(--ice-hi);
+  box-shadow: inset 0 0 0 2px var(--mc-edge), inset 0 2px 0 rgba(255, 255, 255, 0.14);
 }
 :root[data-theme="minecraft"] .rail-item.active::before {
   width: 4px;
   background: var(--accent);
 }
-:root[data-theme="minecraft"] .tb-sep { background: #4c3826; }
+:root[data-theme="minecraft"] .tb-sep { background: var(--line); }
 
 /* Аккаунт */
 :root[data-theme="minecraft"] .title-account {
-  background: #2e2218;
-  border: 2px solid #0a0705;
+  background: var(--panel-2);
+  border: 2px solid var(--mc-edge);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08);
 }
 :root[data-theme="minecraft"] .title-account:hover {
-  background: #38291c;
-  border-color: #0a0705;
+  background: var(--mc-btn-hover);
+  border-color: var(--mc-edge);
 }
 :root[data-theme="minecraft"] .title-account.logged .dot {
   background: #7ed957;
@@ -2125,20 +2133,20 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
 }
 :root[data-theme="minecraft"] .title-account .avatar,
 :root[data-theme="minecraft"] .acct-ava {
-  background: linear-gradient(180deg, #a6e56e, #4f972f);
-  color: #14200c;
+  background: linear-gradient(180deg, var(--ice-hi), var(--accent));
+  color: var(--on-accent);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 rgba(0, 0, 0, 0.25);
 }
 
 /* Launchpad */
-:root[data-theme="minecraft"] .lp-welcome .nick { color: #e7ffd0; }
+:root[data-theme="minecraft"] .lp-welcome .nick { color: var(--ice-hi); }
 :root[data-theme="minecraft"] .live-dot {
   background: #7ed957;
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
 }
 :root[data-theme="minecraft"] .online-pill { color: var(--text-dim); }
 :root[data-theme="minecraft"] .qtile {
-  border: 2px solid #0a0705;
+  border: 2px solid var(--mc-edge);
   color: #fff;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5), inset 0 3px 0 rgba(255, 255, 255, 0.32), inset 0 -3px 0 rgba(0, 0, 0, 0.25);
 }
@@ -2149,32 +2157,32 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
 
 /* Герой и кнопка «Играть» */
 :root[data-theme="minecraft"] .lp-hero {
-  border: 4px solid #0a0705;
+  border: 4px solid var(--mc-edge);
   box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.08);
 }
 :root[data-theme="minecraft"] .launch-btn {
   background: linear-gradient(180deg, #a6e56e 0%, #6cc23f 46%, #4b9a2b 100%);
   color: #fff;
-  border: 3px solid #0a0705;
+  border: 3px solid var(--mc-edge);
   padding: 14px 42px 12px;
   text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), inset 0 -4px 0 rgba(0, 0, 0, 0.28), 0 5px 0 #0a0705;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), inset 0 -4px 0 rgba(0, 0, 0, 0.28), 0 5px 0 var(--mc-edge);
 }
 :root[data-theme="minecraft"] .launch-btn:hover {
   transform: translateY(-1px);
   filter: brightness(1.06);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), inset 0 -4px 0 rgba(0, 0, 0, 0.28), 0 6px 0 #0a0705;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), inset 0 -4px 0 rgba(0, 0, 0, 0.28), 0 6px 0 var(--mc-edge);
 }
 :root[data-theme="minecraft"] .launch-btn:active {
   transform: translateY(3px);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3), inset 0 -2px 0 rgba(0, 0, 0, 0.3), 0 2px 0 #0a0705;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3), inset 0 -2px 0 rgba(0, 0, 0, 0.3), 0 2px 0 var(--mc-edge);
 }
 :root[data-theme="minecraft"] .launch-btn:disabled {
-  background: #3a2a1d;
-  color: #8d7c66;
-  border-color: #0a0705;
+  background: var(--mc-btn);
+  color: var(--text-mute);
+  border-color: var(--mc-edge);
   text-shadow: none;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06), 0 3px 0 #0a0705;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06), 0 3px 0 var(--mc-edge);
 }
 :root[data-theme="minecraft"] .launch-title {
   font-size: 25px;
@@ -2183,30 +2191,30 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
 }
 :root[data-theme="minecraft"] .launch-sub { opacity: 0.95; text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35); }
 :root[data-theme="minecraft"] .hero-note {
-  color: rgba(12, 14, 6, 0.72);
+  color: var(--mc-note);
   font-weight: 700;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 :root[data-theme="minecraft"] .hero-gear {
   background: rgba(24, 16, 9, 0.55);
-  border: 2px solid #0a0705;
+  border: 2px solid var(--mc-edge);
   color: #f5eeda;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
 }
 :root[data-theme="minecraft"] .hero-gear:hover { background: rgba(24, 16, 9, 0.8); color: #fff; }
 :root[data-theme="minecraft"] .hero-config { background: rgba(8, 5, 3, 0.74); }
 :root[data-theme="minecraft"] .hc-panel {
-  background: #1c130d;
-  border: 3px solid #0a0705;
+  background: var(--mc-deep);
+  border: 3px solid var(--mc-edge);
   box-shadow: 0 7px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.07);
 }
 :root[data-theme="minecraft"] .hc-close {
-  background: #3a2a1d;
-  border: 2px solid #0a0705;
+  background: var(--mc-btn);
+  border: 2px solid var(--mc-edge);
   color: var(--text-dim);
 }
 :root[data-theme="minecraft"] .hc-close:hover { background: #4a3624; color: #fff; }
-:root[data-theme="minecraft"] .hc-console { background: #15100b; border: 2px solid #0a0705; }
+:root[data-theme="minecraft"] .hc-console { background: var(--mc-input); border: 2px solid var(--mc-edge); }
 
 /* Панели, карточки, новости */
 :root[data-theme="minecraft"] .panel,
@@ -2215,8 +2223,8 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
 :root[data-theme="minecraft"] .admin-card,
 :root[data-theme="minecraft"] .result-item,
 :root[data-theme="minecraft"] .theme-card {
-  background: #241a12;
-  border: 2px solid #0a0705;
+  background: var(--panel);
+  border: 2px solid var(--mc-edge);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.07), inset 0 -2px 0 rgba(0, 0, 0, 0.35);
 }
 :root[data-theme="minecraft"] .panel-head .link:hover,
@@ -2224,8 +2232,8 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
 :root[data-theme="minecraft"] .acct-name .badge.role,
 :root[data-theme="minecraft"] .badge.role { background: rgba(143, 212, 90, 0.18); color: #e7ffd0; }
 :root[data-theme="minecraft"] .server-ip {
-  background: #15100b;
-  border: 2px solid #0a0705;
+  background: var(--mc-input);
+  border: 2px solid var(--mc-edge);
   color: var(--text-dim);
 }
 :root[data-theme="minecraft"] .server-ip button:hover { color: var(--accent); }
@@ -2254,40 +2262,40 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
 
 /* Кнопки, поля, страницы */
 :root[data-theme="minecraft"] .btn {
-  background: #3a2a1d;
-  border: 2px solid #0a0705;
+  background: var(--mc-btn);
+  border: 2px solid var(--mc-edge);
   color: var(--text);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 3px 0 #0a0705;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 3px 0 var(--mc-edge);
 }
 :root[data-theme="minecraft"] .btn:hover {
-  background: #4a3624;
-  border-color: #0a0705;
+  background: var(--mc-btn-hover);
+  border-color: var(--mc-edge);
   color: #fff;
   transform: translateY(-1px);
 }
 :root[data-theme="minecraft"] .btn:active {
   transform: translateY(2px);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1), 0 1px 0 #0a0705;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1), 0 1px 0 var(--mc-edge);
 }
 :root[data-theme="minecraft"] .btn.primary {
   background: linear-gradient(180deg, #a6e56e, #6cc23f 48%, #4b9a2b);
   color: #fff;
-  border: 2px solid #0a0705;
+  border: 2px solid var(--mc-edge);
   text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.42);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 rgba(0, 0, 0, 0.25), 0 3px 0 #0a0705;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 rgba(0, 0, 0, 0.25), 0 3px 0 var(--mc-edge);
 }
 :root[data-theme="minecraft"] .btn.primary:hover { color: #fff; filter: brightness(1.05); }
 :root[data-theme="minecraft"] .btn.green {
   background: #2f4a1e;
-  border: 2px solid #0a0705;
+  border: 2px solid var(--mc-edge);
   color: #c9f0a0;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1), inset 0 -3px 0 rgba(0, 0, 0, 0.3), 0 3px 0 #0a0705;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1), inset 0 -3px 0 rgba(0, 0, 0, 0.3), 0 3px 0 var(--mc-edge);
 }
 :root[data-theme="minecraft"] .btn.green:hover { background: #3a5c25; color: #e7ffd0; }
 :root[data-theme="minecraft"] input,
 :root[data-theme="minecraft"] select {
-  background: #15100b;
-  border: 2px solid #0a0705;
+  background: var(--mc-input);
+  border: 2px solid var(--mc-edge);
   color: var(--text);
   box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.5);
 }
@@ -2305,16 +2313,16 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
 :root[data-theme="minecraft"] .page-title svg { stroke: var(--accent); }
 :root[data-theme="minecraft"] .theme-card.active {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft), 0 3px 0 #0a0705;
+  box-shadow: 0 0 0 2px var(--accent-soft), 0 3px 0 var(--mc-edge);
 }
 :root[data-theme="minecraft"] .theme-check {
   background: var(--accent);
   color: #17260c;
-  box-shadow: 0 0 0 2px #0a0705;
+  box-shadow: 0 0 0 2px var(--mc-edge);
 }
 :root[data-theme="minecraft"] .switch {
-  background: #15100b;
-  border: 2px solid #0a0705;
+  background: var(--mc-input);
+  border: 2px solid var(--mc-edge);
 }
 :root[data-theme="minecraft"] .switch.on { background: linear-gradient(180deg, #a6e56e, #4f972f); }
 :root[data-theme="minecraft"] .switch::after {
@@ -2333,21 +2341,21 @@ input, select { background: #0c0f15; border-color: var(--line); border-radius: 1
 :root[data-theme="minecraft"] .result-meta .badge { background: rgba(255, 255, 255, 0.06); }
 :root[data-theme="minecraft"] .settings-section h3 { color: var(--text-mute); }
 :root[data-theme="minecraft"] .lp-footer { color: var(--text-mute); }
-:root[data-theme="minecraft"] .color-field { background: rgba(0, 0, 0, 0.22); border: 2px solid #0a0705; }
+:root[data-theme="minecraft"] .color-field { background: rgba(0, 0, 0, 0.22); border: 2px solid var(--mc-edge); }
 :root[data-theme="minecraft"] .color-field input[type="color"] { border-radius: 0; }
 :root[data-theme="minecraft"] .color-field input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-:root[data-theme="minecraft"] .color-field input[type="color"]::-webkit-color-swatch { border-radius: 0; border: 2px solid #0a0705; }
-:root[data-theme="minecraft"] .color-preview { border: 2px solid #0a0705; background: #15100b; }
-:root[data-theme="minecraft"] .palette-chip { border: 2px solid #0a0705; }
-:root[data-theme="minecraft"] .palette-chip:hover { box-shadow: 0 3px 0 #0a0705; }
+:root[data-theme="minecraft"] .color-field input[type="color"]::-webkit-color-swatch { border-radius: 0; border: 2px solid var(--mc-edge); }
+:root[data-theme="minecraft"] .color-preview { border: 2px solid var(--mc-edge); background: var(--mc-input); }
+:root[data-theme="minecraft"] .palette-chip { border: 2px solid var(--mc-edge); }
+:root[data-theme="minecraft"] .palette-chip:hover { box-shadow: 0 3px 0 var(--mc-edge); }
 
 /* Скроллбар */
 :root[data-theme="minecraft"] #content::-webkit-scrollbar { width: 12px; }
 :root[data-theme="minecraft"] #content::-webkit-scrollbar-thumb {
-  background: #4c3826;
-  border: 2px solid #1a120c;
+  background: var(--mc-btn);
+  border: 2px solid var(--bg);
 }
-:root[data-theme="minecraft"] #content::-webkit-scrollbar-thumb:hover { background: #6b5236; }
+:root[data-theme="minecraft"] #content::-webkit-scrollbar-thumb:hover { background: var(--mc-btn-hover); }
 </style>
 </head>
 <body>
@@ -2445,9 +2453,11 @@ function showToast(msg) {
 function applyTheme(id) { document.documentElement.setAttribute('data-theme', id); }
 
 /* ---------- Свои цвета (акцент + фон) ---------- */
-const CUSTOM_VARS = ['--bg', '--bg-soft', '--body-bg', '--panel', '--panel-2', '--glass',
-  '--accent', '--accent-soft', '--gold', '--gold-hi', '--ice', '--ice-hi', '--ice-lo',
-  '--grad-1', '--grad-2'];
+const CUSTOM_VARS = ['--bg', '--bg-soft', '--body-bg', '--panel', '--panel-2', '--glass', '--glass-border',
+  '--text', '--text-dim', '--text-mute', '--line',
+  '--accent', '--accent-soft', '--on-accent', '--gold', '--gold-hi', '--ice', '--ice-hi', '--ice-lo',
+  '--grad-1', '--grad-2',
+  '--mc-edge', '--mc-frame', '--mc-deep', '--mc-input', '--mc-btn', '--mc-btn-hover', '--mc-note'];
 
 function _hexToRgb(hex) {
   hex = String(hex || '').replace('#', '').trim();
@@ -2478,15 +2488,19 @@ function applyCustomColors(accent, bg) {
   const old = document.getElementById('custom-colors-style');
   if (old) old.remove();
   if (!_hexToRgb(accent) && !_hexToRgb(bg)) return;
-  accent = _hexToRgb(accent) ? accent : '#a9cfff';
-  bg = _hexToRgb(bg) ? bg : '#05080f';
-  const accentHi = _mixHex(accent, '#ffffff', 0.72);
-  const accentMid = _mixHex(accent, '#ffffff', 0.42);
+  const hasAccent = !!_hexToRgb(accent);
+  const hasBg = !!_hexToRgb(bg);
+  accent = hasAccent ? accent : currentThemeColor('--accent', '#a9cfff');
+  bg = hasBg ? bg : currentThemeColor('--bg', '#05080f');
+  const light = _luma(bg) > 0.52;
+  const accentHi = light ? _mixHex(accent, '#000000', 0.15) : _mixHex(accent, '#ffffff', 0.72);
+  const accentMid = light ? _mixHex(accent, '#000000', 0.04) : _mixHex(accent, '#ffffff', 0.42);
   const accentLo = _mixHex(accent, '#000000', 0.24);
   const onAccent = _luma(accentHi) > 0.62 ? '#08121f' : '#ffffff';
   const set = (k, v) => root.style.setProperty(k, v);
   set('--accent', accent);
   set('--accent-soft', _rgba(accent, 0.16));
+  set('--on-accent', onAccent);
   set('--gold', accent);
   set('--gold-hi', accentHi);
   set('--ice', accent);
@@ -2494,12 +2508,47 @@ function applyCustomColors(accent, bg) {
   set('--ice-lo', accentLo);
   set('--grad-1', accentHi);
   set('--grad-2', accent);
+  const stepUp = (hex, t) => light ? _mixHex(hex, '#000000', t) : _mixHex(hex, '#ffffff', t);
   set('--bg', bg);
-  set('--bg-soft', _mixHex(bg, '#ffffff', 0.045));
-  set('--panel', _mixHex(bg, '#ffffff', 0.05));
-  set('--panel-2', _mixHex(bg, '#ffffff', 0.08));
+  set('--bg-soft', stepUp(bg, 0.05));
+  set('--panel', stepUp(bg, 0.06));
+  set('--panel-2', stepUp(bg, 0.1));
   set('--glass', _rgba(bg, 0.72));
+  const ink = light ? _mixHex('#000000', bg, 0.12) : _mixHex('#ffffff', bg, 0.06);
+  set('--text', ink);
+  set('--text-dim', _mixHex(ink, bg, 0.4));
+  set('--text-mute', _mixHex(ink, bg, 0.64));
+  set('--line', _rgba(ink, 0.15));
+  set('--glass-border', _rgba(ink, 0.16));
   set('--body-bg', `radial-gradient(1000px 640px at 8% -12%, ${_rgba(accent, 0.16)}, transparent 62%), radial-gradient(820px 540px at 100% 0%, ${_rgba(accent, 0.09)}, transparent 58%), ${bg}`);
+  const isMC = (root.getAttribute('data-theme') || '') === 'minecraft';
+  const heroGrass = hasAccent ? _mixHex(accent, '#000000', 0.3) : (hasBg ? _mixHex(bg, '#ffffff', 0.14) : '#4f8a2e');
+  set('--mc-edge', _mixHex(bg, '#000000', 0.55));
+  set('--mc-frame', stepUp(bg, 0.04));
+  set('--mc-deep', _mixHex(bg, '#000000', 0.06));
+  set('--mc-input', _mixHex(bg, '#000000', 0.12));
+  set('--mc-btn', stepUp(bg, 0.1));
+  set('--mc-btn-hover', stepUp(bg, 0.16));
+  set('--mc-note', _luma(heroGrass) > 0.42 ? 'rgba(10, 12, 6, 0.85)' : 'rgba(255, 255, 255, 0.92)');
+  const mcCss = !isMC ? '' : `
+    :root #titlebar, :root .rail { background: var(--mc-frame) !important; }
+    :root .panel, :root .news-card, :root .settings-section, :root .admin-card,
+    :root .result-item, :root .theme-card, :root .hc-panel {
+      background: var(--panel) !important;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.07), inset 0 -2px 0 rgba(0, 0, 0, 0.32) !important;
+    }
+    :root .lp-hero { border-color: var(--mc-edge) !important; }
+    :root .launch-btn {
+      border-color: var(--mc-edge) !important;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.28) !important;
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), inset 0 -4px 0 rgba(0, 0, 0, 0.24), 0 5px 0 var(--mc-edge) !important;
+    }
+    :root .btn, :root .btn.primary { border-color: var(--mc-edge) !important; }
+    :root .btn.green { background: ${_rgba(accent, 0.18)} !important; color: ${accentHi} !important; }
+    :root .btn.green:hover { background: ${_rgba(accent, 0.28)} !important; color: ${accentHi} !important; }
+    :root .qtile { box-shadow: 0 3px 0 var(--mc-edge), inset 0 3px 0 rgba(255, 255, 255, 0.32), inset 0 -3px 0 rgba(0, 0, 0, 0.25) !important; }
+    :root .news-card .news-cover { box-shadow: inset 0 0 0 2px var(--mc-edge) !important; }
+  `;
   const css = `
     :root #titlebar { background: ${_rgba(bg, 0.7)} !important; }
     :root .rail { background: ${_rgba(bg, 0.94)} !important; }
@@ -2535,7 +2584,19 @@ function applyCustomColors(accent, bg) {
     :root .page-title .grad { background: linear-gradient(115deg, ${accentHi} 5%, ${accent} 50%, ${accentLo} 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; }
     :root .badge.role { background: ${_rgba(accent, 0.16)} !important; color: ${accentHi} !important; }
     :root ::selection { background: ${_rgba(accent, 0.3)} !important; }
-  `;
+    :root .news-card { color: ${ink} !important; }
+    :root .news-tag { color: ${_rgba(ink, 0.58)} !important; }
+    :root .news-desc { color: ${_rgba(ink, 0.72)} !important; }
+    :root .news-arrow { background: ${_rgba(ink, 0.14)} !important; color: ${ink} !important; }
+    :root .news-card:hover .news-arrow { background: ${_rgba(ink, 0.24)} !important; }
+    :root .news-big { color: ${_rgba(ink, 0.09)} !important; }
+    :root .theme-card { background: ${_rgba(bg, 0.55)} !important; }
+    :root .tb-crumb { color: var(--text) !important; }
+    :root input:not([type="color"]):not([type="checkbox"]):not([type="radio"]), :root select {
+      background: var(--mc-input) !important;
+    }
+    :root .server-ip, :root .hc-console { background: ${_mixHex(bg, '#000000', 0.12)} !important; }
+  ` + mcCss;
   const style = document.createElement('style');
   style.id = 'custom-colors-style';
   style.textContent = css;
@@ -2818,7 +2879,10 @@ function heroStars() {
   return out;
 }
 
-function heroMinecraftSky() {
+function heroMinecraftSky(grass, grassTop, sun) {
+  grass = grass || '#4f8a2e';
+  grassTop = grassTop || '#7ac94a';
+  sun = sun || '#ffe680';
   return `<g fill="#ffffff" opacity="0.92">
       <rect x="86" y="46" width="104" height="20"/>
       <rect x="112" y="28" width="52" height="22"/>
@@ -2826,9 +2890,9 @@ function heroMinecraftSky() {
       <rect x="636" y="40" width="126" height="18"/>
       <rect x="668" y="22" width="62" height="20"/>
     </g>
-    <rect x="822" y="20" width="44" height="44" fill="#ffe680"/>
-    <rect y="262" width="900" height="38" fill="#4f8a2e"/>
-    <rect y="262" width="900" height="7" fill="#7ac94a"/>`;
+    <rect x="822" y="20" width="44" height="44" fill="${sun}"/>
+    <rect y="262" width="900" height="38" fill="${grass}"/>
+    <rect y="262" width="900" height="7" fill="${grassTop}"/>`;
 }
 
 function isoCube(x, y, s, top, left, right, stroke) {
@@ -2933,9 +2997,15 @@ async function renderLaunch() {
   const themeId = cfg.theme || 'minecraft';
   const isGlass = themeId === 'glass';
   const isMC = themeId === 'minecraft';
-  const skyDecor = isMC ? heroMinecraftSky() : stars;
   const customAccent = _hexToRgb(cfg.custom_accent) ? cfg.custom_accent : '';
   const customBg = _hexToRgb(cfg.custom_bg) ? cfg.custom_bg : '';
+  const skyDecor = isMC
+    ? heroMinecraftSky(
+        customAccent ? _mixHex(customAccent, '#000000', 0.3) : (customBg ? _mixHex(customBg, '#ffffff', 0.14) : ''),
+        customAccent ? _mixHex(customAccent, '#ffffff', 0.15) : (customBg ? _mixHex(customBg, '#ffffff', 0.24) : ''),
+        customAccent ? _mixHex(customAccent, '#ffffff', 0.55) : ''
+      )
+    : stars;
   let artBg = isMC ? '#7fb7e0' : (isGlass ? '#060b13' : '#070a10');
   let blobA = isMC ? '#69a83f' : (isGlass ? '#2a5a8f' : '#6b4a12');
   let blobB = isMC ? '#427f28' : (isGlass ? '#12595c' : '#0d4a30');
@@ -2961,20 +3031,37 @@ async function renderLaunch() {
       + isoCube(696, 190, 18, '#8e99aa', '#363c47', '#5c6575', 'rgba(255,255,255,0.16)')
       + isoCube(618, 78, 11, '#3ddc84', '#0a2e1b', '#12603a', 'rgba(61,220,132,0.3)');
   if (customBg || customAccent) {
-    if (customBg) artBg = customBg;
-    if (customAccent) {
-      const hi = _mixHex(customAccent, '#ffffff', 0.7);
-      const mid = _mixHex(customAccent, '#ffffff', 0.35);
-      const lo = _mixHex(customAccent, '#000000', 0.3);
-      blobA = customAccent;
-      blobB = _mixHex(customAccent, customBg || '#05080f', 0.35);
-      blobC = _mixHex(customAccent, customBg || '#05080f', 0.6);
-      cubeLeft = isoCube(150, 148, 38, hi, lo, mid, _rgba(customAccent, 0.4))
-        + isoCube(202, 194, 20, mid, lo, _mixHex(customAccent, '#000000', 0.15), _rgba(customAccent, 0.28))
-        + isoCube(118, 196, 14, hi, lo, mid, _rgba(customAccent, 0.25));
-      cubeRight = isoCube(750, 146, 34, _mixHex(customAccent, '#ffffff', 0.85), lo, mid, _rgba(customAccent, 0.24))
-        + isoCube(696, 190, 18, mid, lo, _mixHex(customAccent, '#000000', 0.2), _rgba(customAccent, 0.16))
-        + isoCube(618, 78, 11, hi, lo, mid, _rgba(customAccent, 0.32));
+    if (isMC) {
+      if (customBg) artBg = _mixHex('#7fb7e0', customBg, 0.4);
+      const acc = customAccent || '#8fd45a';
+      const dirtBg = customBg || '#1a120c';
+      const dirtA = _mixHex(dirtBg, '#5a3a22', 0.62);
+      const dirtB = _mixHex(dirtBg, '#7a5230', 0.62);
+      const grassTop = _mixHex(acc, '#ffffff', 0.34);
+      const grassMid = _mixHex(acc, '#ffffff', 0.1);
+      blobA = _mixHex(acc, '#000000', 0.2);
+      blobB = _mixHex(acc, '#000000', 0.42);
+      blobC = _mixHex(acc, '#000000', 0.6);
+      cubeLeft = isoCube(150, 172, 46, grassTop, dirtA, dirtB, 'rgba(8,10,4,0.62)')
+        + isoCube(212, 212, 24, grassMid, _mixHex(dirtA, '#000000', 0.12), _mixHex(dirtB, '#000000', 0.08), 'rgba(8,10,4,0.55)');
+      cubeRight = isoCube(748, 170, 40, grassTop, dirtA, dirtB, 'rgba(8,10,4,0.62)')
+        + isoCube(690, 214, 20, grassMid, _mixHex(dirtA, '#000000', 0.12), _mixHex(dirtB, '#000000', 0.08), 'rgba(8,10,4,0.55)');
+    } else {
+      if (customBg) artBg = customBg;
+      if (customAccent) {
+        const hi = _mixHex(customAccent, '#ffffff', 0.7);
+        const mid = _mixHex(customAccent, '#ffffff', 0.35);
+        const lo = _mixHex(customAccent, '#000000', 0.3);
+        blobA = customAccent;
+        blobB = _mixHex(customAccent, customBg || '#05080f', 0.35);
+        blobC = _mixHex(customAccent, customBg || '#05080f', 0.6);
+        cubeLeft = isoCube(150, 148, 38, hi, lo, mid, _rgba(customAccent, 0.4))
+          + isoCube(202, 194, 20, mid, lo, _mixHex(customAccent, '#000000', 0.15), _rgba(customAccent, 0.28))
+          + isoCube(118, 196, 14, hi, lo, mid, _rgba(customAccent, 0.25));
+        cubeRight = isoCube(750, 146, 34, _mixHex(customAccent, '#ffffff', 0.85), lo, mid, _rgba(customAccent, 0.24))
+          + isoCube(696, 190, 18, mid, lo, _mixHex(customAccent, '#000000', 0.2), _rgba(customAccent, 0.16))
+          + isoCube(618, 78, 11, hi, lo, mid, _rgba(customAccent, 0.32));
+      }
     }
   }
 
@@ -3459,6 +3546,10 @@ async function pickTheme(id) {
     if (b) { b.value = bg; const bh = document.getElementById('custom-bg-hex'); if (bh) bh.textContent = bg; }
     updateColorPreview(accent, bg);
     markActivePalette('', '');
+  } else if (sw) {
+    const a = document.getElementById('custom-accent');
+    const b = document.getElementById('custom-bg');
+    applyCustomColors(a ? a.value : '', b ? b.value : '');
   }
 }
 
