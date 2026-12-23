@@ -1,0 +1,80 @@
+{
+  "name": "briton-launcher",
+  "productName": "BritonLauncher",
+  "version": "2.0.0",
+  "description": "BritonLauncher — красивый лаунчер Minecraft для Windows",
+  "author": "BritonLauncher",
+  "license": "MIT",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite --port 5173 --strictPort",
+    "build": "vite build",
+    "start": "npm run build && electron .",
+    "electron": "electron .",
+    "icons": "node scripts/gen-icons.mjs",
+    "dist": "npm run build && electron-builder --win",
+    "dist:dir": "npm run build && electron-builder --win --dir"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "extract-zip": "^2.0.1",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/onest": "^5.3.2",
+    "@fontsource/unbounded": "^5.3.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.180.0",
+    "@vitejs/plugin-react": "^5.1.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "lucide-react": "^1.94.0",
+    "png-to-ico": "^3.0.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sharp": "^0.35.6",
+    "skinview3d": "^3.4.2",
+    "three": "^0.188.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2"
+  },
+  "build": {
+    "appId": "ru.briton.launcher",
+    "productName": "BritonLauncher",
+    "copyright": "Copyright © 2026 BritonLauncher",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "BritonLauncher-Setup-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BritonLauncher"
+    }
+  }
+}

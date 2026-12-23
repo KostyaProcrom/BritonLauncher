@@ -1,32 +1,18 @@
-__pycache__/
-*.py[cod]
-*.pyo
+# Dependencies
+node_modules/
 
-# Виртуальные окружения
-.venv/
-venv/
-env/
-
-# PyInstaller
-build/
+# Build output
 dist/
-*.spec
-*.manifest
+release/
 
-# Логи и временные файлы
+# Logs and local env
 *.log
-*.tmp
-logs/
+npm-debug.log*
+.env
+.env.*
 
-# Локальные данные лаунчера (не должны попасть в репозиторий)
-account.json
-config.json
-nickname.txt
-servers.dat
-
-# Редакторы / ОС
-.vscode/
-.idea/
-Thumbs.db
-desktop.ini
+# OS / editor
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
