@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="ru" data-theme="ember">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'none'"
+    />
+    <title>BritonLauncher — красивый лаунчер Minecraft: Java Edition для Windows</title>
+    <meta
+      name="description"
+      content="BritonLauncher — бесплатный лаунчер Minecraft: Java Edition для Windows на Electron и React. Версии Mojang, Vanilla и Fabric, моды и ресурс-паки с Modrinth, RP-сборки, автоподбор Java, 3D-сцена и тёмные темы."
+    />
+    <meta name="author" content="BritonLauncher" />
+    <meta name="theme-color" content="#07070b" />
+    <link rel="canonical" href="https://kostyaprocrom.github.io/BritonLauncher/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="BritonLauncher" />
+    <meta property="og:title" content="BritonLauncher — твой мир, твои правила" />
+    <meta
+      property="og:description"
+      content="Minecraft: Java Edition без рутины: версии и Fabric, моды и ресурс-паки с Modrinth, RP-сборки, Java и 3D-скин — в одном лаунчере для Windows."
+    />
+    <meta property="og:url" content="https://kostyaprocrom.github.io/BritonLauncher/" />
+    <meta property="og:image" content="https://kostyaprocrom.github.io/BritonLauncher/assets/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BritonLauncher — лаунчер Minecraft: Java Edition" />
+    <meta
+      name="twitter:description"
+      content="Версии Mojang, Vanilla и Fabric, моды и ресурс-паки с Modrinth, RP-сборки и 3D-скин. Бесплатно для Windows."
+    />
+    <meta name="twitter:image" content="https://kostyaprocrom.github.io/BritonLauncher/assets/og.jpg" />
+
+    <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+    <script src="./script.js"></script>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+    <!-- ============================== HEADER ============================== -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="BritonLauncher — на главную">
+          <img src="./assets/logo.svg" width="36" height="36" alt="" />
+          <span class="brand-word">Briton<span>Launcher</span></span>
+        </a>
+
+        <nav class="nav" id="nav" aria-label="Основная навигация">
+          <a href="#features">Возможности</a>
+          <a href="#preview">Интерфейс</a>
+          <a href="#install">Скачать</a>
+          <a href="#faq">FAQ</a>
+          <a class="nav-mobile-only" href="https://github.com/KostyaProcrom/BritonLauncher" target="_blank" rel="noopener">GitHub ↗</a>
+        </nav>
+
+        <div class="header-actions">
+          <div class="theme-switch" role="group" aria-label="Акцентная тема">
+            <button type="button" class="theme-dot active" data-set-theme="ember" aria-label="Тема «Пламя»" aria-pressed="true" title="Пламя"></button>
+            <button type="button" class="theme-dot" data-set-theme="royal" aria-label="Тема «Аметист»" aria-pressed="false" title="Аметист"></button>
+            <button type="button" class="theme-dot" data-set-theme="tide" aria-label="Тема «Прилив»" aria-pressed="false" title="Прилив"></button>
+            <button type="button" class="theme-dot" data-set-theme="venom" aria-label="Тема «Яд»" aria-pressed="false" title="Яд"></button>
+          </div>
+          <a
+            class="icon-btn"
+            href="https://github.com/KostyaProcrom/BritonLauncher"
+            target="_blank"
+            rel="noopener"
+            aria-label="BritonLauncher на GitHub"
+            title="GitHub"
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.73-1.56-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.2-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.75.81 1.2 1.84 1.2 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"
+              />
+            </svg>
+          </a>
+          <a class="btn btn-primary btn-sm header-cta" href="#install">Скачать</a>
+          <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- =============================== HERO =============================== -->
+      <section class="hero" id="top">
+        <div class="hero-bg" aria-hidden="true">
+          <div class="hero-glow"></div>
+          <div class="hero-grid"></div>
+        </div>
+
+        <div class="container hero-inner">
+          <div class="hero-copy" data-reveal>
+            <span class="eyebrow-pill"><i class="pulse-dot"></i> Minecraft: Java Edition · Windows 10/11</span>
+            <h1>Твой мир.<br /><span class="grad">Твои правила.</span></h1>
+            <p class="lead">
+              BritonLauncher сам скачает нужную версию Minecraft, подберёт Java, установит Fabric и моды с Modrinth.
+              Тебе остаётся только играть.
+            </p>
+            <div class="hero-actions">
+              <a
+                class="btn btn-primary btn-lg"
+                data-download
+                href="https://github.com/KostyaProcrom/BritonLauncher/releases/download/v2.0.0/BritonLauncher-Setup-2.0.0.exe"
+                target="_blank"
+                rel="noopener"
+              >
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Скачать для Windows<small data-release-line>v2.0.0 · 118 МБ</small></span>
+              </a>
+              <a class="btn btn-ghost btn-lg" href="#features">
+                Возможности
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14" />
+                  <path d="m19 12-7 7-7-7" />
+                </svg>
+              </a>
+            </div>
+            <ul class="hero-meta">
+              <li>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
+                Бесплатно и с открытым кодом
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
+                Без рекламы и подписок
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
+                Windows 10/11 x64
+              </li>
+            </ul>
+          </div>
+
+          <div class="hero-visual" data-reveal>
+            <div class="hero-frame">
+              <div class="frame-bar">
+                <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="frame-title">BritonLauncher</span>
+                <span class="frame-status"><i></i> готов к запуску</span>
+              </div>
+              <img
+                src="./assets/shots/home.webp"
+                width="1400"
+                height="880"
+                alt="Главный экран BritonLauncher: воксельный 3D-остров, 3D-скин игрока и карточка запуска выбранной сборки"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </div>
+            <span class="float-chip chip-a"><b>Fabric 0.20.1</b><small>Minecraft 1.21.11</small></span>
+            <span class="float-chip chip-b">
+              <span class="float-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" /><path d="m3 7 9 5 9-5" /><path d="M12 12v10" /></svg>
+              </span>
+              <span><b>3D-скин</b><small>вращается мышкой</small></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="container">
+          <div class="stats" data-reveal>
+            <div class="stat">
+              <span class="stat-value">Vanilla + Fabric</span>
+              <span class="stat-label">версии и загрузчики</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">Modrinth</span>
+              <span class="stat-label">моды и ресурс-паки</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">4 темы</span>
+              <span class="stat-label">Пламя · Аметист · Прилив · Яд</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">MIT</span>
+              <span class="stat-label">открытый исходный код</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= FEATURES ============================= -->
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <span class="eyebrow">Возможности</span>
+            <h2>Всё для Minecraft —<br /><span class="grad">в одном окне</span></h2>
+            <p>От установки игры до тонкой настройки сборок: лаунчер берёт рутину на себя.</p>
+          </div>
+
+          <div class="bento">
+            <article class="feature wide" data-reveal>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z" /><path d="m3 12 9 5 9-5" /><path d="m3 17 9 5 9-5" /></svg>
+              </span>
+              <h3>Версии и загрузчики</h3>
+              <p>
+                Каталог Mojang с релизами, снапшотами и старыми версиями. Установка Vanilla и Fabric в один клик — с
+                прогрессом по фазам от метаданных до финализации. Несколько сборок одновременно, переименование и импорт
+                версий, уже лежащих в папке игры.
+              </p>
+              <div class="feature-tags">
+                <span class="tag">Minecraft 1.21.11</span>
+                <span class="tag">1.8.9</span>
+                <span class="tag accent">Fabric 0.20.1</span>
+                <span class="tag">Temurin JRE</span>
+              </div>
+            </article>
+
+            <article class="feature" data-reveal>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+              </span>
+              <h3>Аккаунты</h3>
+              <p>
+                Офлайн-ник от 3 до 16 символов или вход в Microsoft по Device Code Flow. Токены хранятся локально и
+                никогда не передаются интерфейсу.
+              </p>
+            </article>
+
+            <article class="feature" data-reveal>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3.3 7.3 8.7 4.7 8.7-4.7" /><path d="M12 12v9" /></svg>
+              </span>
+              <h3>Моды Modrinth</h3>
+              <p>
+                Поиск с фильтрами по загрузчику и версии Minecraft. Установка совместимой версии вместе с обязательными
+                зависимостями, включение и отключение через <code>.disabled</code>.
+              </p>
+            </article>
+
+            <article class="feature" data-reveal>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
+              </span>
+              <h3>Ресурс-паки Modrinth</h3>
+              <p>
+                Отдельная вкладка с каталогом ресурс-паков: подбор под версию, проверка SHA-1 и размера. Установка в
+                общую папку или в RP-сборку с синхронизацией <code>options.txt</code>.
+              </p>
+            </article>
+
+            <article class="feature" data-reveal>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3" /><path d="M9 20h6" /><path d="M12 4v16" /></svg>
+              </span>
+              <h3>RP-сборки и модпаки</h3>
+              <p>
+                Импорт <code>.mrpak</code>, <code>.mrpack</code> и обычных <code>.zip</code>. Каждая сборка живёт в своей
+                папке <code>builds/&lt;id&gt;</code>, а экспорт собирает готовый архив обратно.
+              </p>
+            </article>
+
+            <article class="feature" data-reveal>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v6c0 4.4 3.4 7.4 8 8 4.6-.6 8-3.6 8-8V7l-8-4Z" /><path d="m9 12 2 2 4-4" /></svg>
+              </span>
+              <h3>3D-сцена и скин</h3>
+              <p>
+                Живой воксельный остров на Three.js и объёмная модель скина. Анимация замирает, когда окно скрыто, а
+                при <code>prefers-reduced-motion</code> отключается совсем.
+              </p>
+            </article>
+
+            <article class="feature" data-reveal>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><circle cx="8.5" cy="10" r="1" /><circle cx="12" cy="7.5" r="1" /><circle cx="15.5" cy="10" r="1" /><path d="M12 21c-2 0-3-1.4-3-3 0-1.7 1.3-2.5 3-2.5s3 .8 3 2.5c0 1.6-1 3-3 3Z" /></svg>
+              </span>
+              <h3>4 акцентные темы</h3>
+              <p>
+                Пламя, Аметист, Прилив и Яд — меняют не только кнопки, но и настроение всего интерфейса. Попробуйте
+                переключить прямо здесь:
+              </p>
+              <div class="theme-demo" role="group" aria-label="Попробовать тему оформления">
+                <button type="button" class="swatch swatch-ember active" data-set-theme="ember" aria-label="Тема «Пламя»" aria-pressed="true" title="Пламя"></button>
+                <button type="button" class="swatch swatch-royal" data-set-theme="royal" aria-label="Тема «Аметист»" aria-pressed="false" title="Аметист"></button>
+                <button type="button" class="swatch swatch-tide" data-set-theme="tide" aria-label="Тема «Прилив»" aria-pressed="false" title="Прилив"></button>
+                <button type="button" class="swatch swatch-venom" data-set-theme="venom" aria-label="Тема «Яд»" aria-pressed="false" title="Яд"></button>
+              </div>
+            </article>
+
+            <article class="feature" data-reveal>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m7 9 3 3-3 3" /><path d="M13 15h4" /></svg>
+              </span>
+              <h3>Консоль и диагностика</h3>
+              <p>
+                Живые логи игры с фильтрами по источнику и автопрокруткой. При падении лаунчер показывает сводку ошибок,
+                а остановить игру можно одной кнопкой.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= INTERFACE ============================= -->
+      <section class="section section-alt" id="preview">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <span class="eyebrow">Интерфейс</span>
+            <h2>Тёмное стекло и <span class="grad">приятные детали</span></h2>
+            <p>Каждый экран — часть одной системы: аккуратные отступы, живые состояния и понятные действия.</p>
+          </div>
+
+          <div class="showcase" data-reveal>
+            <div class="showcase-tabs" role="tablist" aria-label="Экраны BritonLauncher" aria-orientation="vertical">
+              <button class="shot-tab active" type="button" role="tab" id="tab-home" aria-selected="true" aria-controls="panel-home" data-tab="home">
+                <span class="shot-tab-num">01</span>
+                <span class="shot-tab-text"><b>Главная</b><small>3D-остров, скин и быстрый запуск</small></span>
+              </button>
+              <button class="shot-tab" type="button" role="tab" id="tab-library" aria-selected="false" aria-controls="panel-library" tabindex="-1" data-tab="library">
+                <span class="shot-tab-num">02</span>
+                <span class="shot-tab-text"><b>Библиотека</b><small>Все версии и сборки в одном месте</small></span>
+              </button>
+              <button class="shot-tab" type="button" role="tab" id="tab-mods" aria-selected="false" aria-controls="panel-mods" tabindex="-1" data-tab="mods">
+                <span class="shot-tab-num">03</span>
+                <span class="shot-tab-text"><b>Моды</b><small>Каталог Modrinth с фильтрами</small></span>
+              </button>
+              <button class="shot-tab" type="button" role="tab" id="tab-packs" aria-selected="false" aria-controls="panel-packs" tabindex="-1" data-tab="packs">
+                <span class="shot-tab-num">04</span>
+                <span class="shot-tab-text"><b>Ресурс-паки</b><small>Установка в один клик с проверкой SHA-1</small></span>
+              </button>
+              <button class="shot-tab" type="button" role="tab" id="tab-builds" aria-selected="false" aria-controls="panel-builds" tabindex="-1" data-tab="builds">
+                <span class="shot-tab-num">05</span>
+                <span class="shot-tab-text"><b>RP-сборки</b><small>Импорт, настройка и экспорт сборок</small></span>
+              </button>
+              <button class="shot-tab" type="button" role="tab" id="tab-settings" aria-selected="false" aria-controls="panel-settings" tabindex="-1" data-tab="settings">
+                <span class="shot-tab-num">06</span>
+                <span class="shot-tab-text"><b>Настройки</b><small>Память, Java, папка игры и темы</small></span>
+              </button>
+            </div>
+
+            <div class="showcase-stage">
+              <div class="showcase-frame">
+                <div class="frame-bar">
+                  <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="frame-title" data-shot-title>Главная</span>
+                  <span class="frame-hint">нажмите, чтобы увеличить</span>
+                </div>
+
+                <figure class="shot-panel" id="panel-home" role="tabpanel" aria-labelledby="tab-home" data-shot-panel="home">
+                  <button type="button" class="shot-open" data-lightbox aria-label="Открыть скриншот «Главная» в полном размере">
+                    <img src="./assets/shots/home.webp" width="1400" height="880" alt="Главная BritonLauncher: 3D-остров, карточка запуска и 3D-скин" decoding="async" />
+                  </button>
+                  <figcaption>3D-сцена, карточка выбранной сборки и объёмный скин аккаунта.</figcaption>
+                </figure>
+                <figure class="shot-panel" id="panel-library" role="tabpanel" aria-labelledby="tab-library" data-shot-panel="library" hidden>
+                  <button type="button" class="shot-open" data-lightbox aria-label="Открыть скриншот «Библиотека» в полном размере">
+                    <img src="./assets/shots/library.webp" width="1400" height="880" alt="Библиотека версий BritonLauncher со списком установленных сборок" loading="lazy" decoding="async" />
+                  </button>
+                  <figcaption>Релизы, снапшоты и старые версии Mojang с установкой Vanilla и Fabric.</figcaption>
+                </figure>
+                <figure class="shot-panel" id="panel-mods" role="tabpanel" aria-labelledby="tab-mods" data-shot-panel="mods" hidden>
+                  <button type="button" class="shot-open" data-lightbox aria-label="Открыть скриншот «Моды» в полном размере">
+                    <img src="./assets/shots/mods.webp" width="1400" height="880" alt="Каталог модов Modrinth в BritonLauncher" loading="lazy" decoding="async" />
+                  </button>
+                  <figcaption>Поиск модов Modrinth по версии и загрузчику — установка вместе с зависимостями.</figcaption>
+                </figure>
+                <figure class="shot-panel" id="panel-packs" role="tabpanel" aria-labelledby="tab-packs" data-shot-panel="packs" hidden>
+                  <button type="button" class="shot-open" data-lightbox aria-label="Открыть скриншот «Ресурс-паки» в полном размере">
+                    <img src="./assets/shots/packs.webp" width="1400" height="880" alt="Каталог ресурс-паков Modrinth в BritonLauncher" loading="lazy" decoding="async" />
+                  </button>
+                  <figcaption>Ресурс-паки Modrinth: общая папка или конкретная RP-сборка с авто-включением.</figcaption>
+                </figure>
+                <figure class="shot-panel" id="panel-builds" role="tabpanel" aria-labelledby="tab-builds" data-shot-panel="builds" hidden>
+                  <button type="button" class="shot-open" data-lightbox aria-label="Открыть скриншот «RP-сборки» в полном размере">
+                    <img src="./assets/shots/builds.webp" width="1400" height="880" alt="Страница RP-сборок BritonLauncher с импортированными сборками" loading="lazy" decoding="async" />
+                  </button>
+                  <figcaption>RP-сборки и модпаки: <code>.mrpak</code>, <code>.mrpack</code>, <code>.zip</code>, изолированные папки и экспорт.</figcaption>
+                </figure>
+                <figure class="shot-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" data-shot-panel="settings" hidden>
+                  <button type="button" class="shot-open" data-lightbox aria-label="Открыть скриншот «Настройки» в полном размере">
+                    <img src="./assets/shots/settings.webp" width="1400" height="880" alt="Настройки BritonLauncher: память, Java, папка игры и темы" loading="lazy" decoding="async" />
+                  </button>
+                  <figcaption>Память, JVM-аргументы, путь к Java и папке игры, выбор темы и поведение при запуске.</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== DOWNLOAD ============================== -->
+      <section class="section" id="install">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <span class="eyebrow">Установка</span>
+            <h2>Скачай и <span class="grad">играй</span></h2>
+            <p>Один установщик для Windows 10/11 x64. Версии игры, Java и библиотеки лаунчер загрузит сам.</p>
+          </div>
+
+          <div class="download-grid">
+            <div class="download-card" data-reveal>
+              <div class="download-head">
+                <img src="./assets/app-icon.png" width="64" height="64" alt="" loading="lazy" />
+                <div>
+                  <h3>BritonLauncher для Windows</h3>
+                  <p class="download-meta">
+                    <span data-release-version>v2.0.0</span> · <span data-release-size>118 МБ</span> · Windows 10/11 x64
+                  </p>
+                </div>
+              </div>
+
+              <div class="download-actions">
+                <a
+                  class="btn btn-primary btn-lg"
+                  data-download
+                  href="https://github.com/KostyaProcrom/BritonLauncher/releases/download/v2.0.0/BritonLauncher-Setup-2.0.0.exe"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>Скачать установщик<small>BritonLauncher-Setup · .exe</small></span>
+                </a>
+                <a class="btn btn-ghost btn-lg" href="https://github.com/KostyaProcrom/BritonLauncher/releases" target="_blank" rel="noopener">
+                  Все релизы
+                </a>
+              </div>
+
+              <p class="download-note">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v6c0 4.4 3.4 7.4 8 8 4.6-.6 8-3.6 8-8V7l-8-4Z" /><path d="M12 8v4" /><path d="M12 15.5v.5" /></svg>
+                <span>
+                  Установщик пока без цифровой подписи: при первом запуске SmartScreen может показать предупреждение
+                  «Неизвестный издатель». Нажмите «Подробнее» → «Выполнить в любом случае».
+                </span>
+              </p>
+
+              <div class="download-perks">
+                <div class="download-perk">
+                  <b>Vanilla + Fabric</b>
+                  <span>любая версия Mojang</span>
+                </div>
+                <div class="download-perk">
+                  <b>Моды Modrinth</b>
+                  <span>с обязательными зависимостями</span>
+                </div>
+                <div class="download-perk">
+                  <b>Java Temurin</b>
+                  <span>скачается автоматически</span>
+                </div>
+                <div class="download-perk">
+                  <b>4 темы</b>
+                  <span>Пламя · Аметист · Прилив · Яд</span>
+                </div>
+              </div>
+
+              <div class="download-checks">
+                <span>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
+                  Бесплатно
+                </span>
+                <span>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
+                  Исходный код MIT
+                </span>
+                <span>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
+                  Java подберётся сама
+                </span>
+              </div>
+            </div>
+
+            <div class="steps" data-reveal>
+              <ol class="step-list">
+                <li>
+                  <span class="step-num">01</span>
+                  <div>
+                    <h4>Скачай установщик</h4>
+                    <p>Загрузи BritonLauncher-Setup и запусти его — установка занимает меньше минуты.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="step-num">02</span>
+                  <div>
+                    <h4>Выбери ник или войди в Microsoft</h4>
+                    <p>Для офлайн-игры достаточно ника. Для лицензионных серверов доступен вход по Device Code Flow.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="step-num">03</span>
+                  <div>
+                    <h4>Нажми «Играть»</h4>
+                    <p>Лаунчер сам скачает нужную версию игры, Java, библиотеки и ресурсы, а затем запустит Minecraft.</p>
+                  </div>
+                </li>
+              </ol>
+
+              <div class="dev-box">
+                <div class="dev-box-head">
+                  <span>Сборка из исходников</span>
+                  <button type="button" class="copy-btn" data-copy="dev-commands">Скопировать</button>
+                </div>
+                <pre id="dev-commands"><code>git clone https://github.com/KostyaProcrom/BritonLauncher.git
+cd BritonLauncher
+npm install
+npm run dev      <span class="c"># запуск с горячей перезагрузкой</span>
+npm run dist     <span class="c"># установщик в release/</span></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================ FAQ ================================ -->
+      <section class="section section-alt" id="faq">
+        <div class="container narrow">
+          <div class="section-head" data-reveal>
+            <span class="eyebrow">FAQ</span>
+            <h2>Частые <span class="grad">вопросы</span></h2>
+          </div>
+
+          <div class="faq-list" data-reveal>
+            <details class="faq-item" open>
+              <summary>
+                BritonLauncher бесплатный?
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>Да. Лаунчер распространяется бесплатно по лицензии MIT, а его исходный код открыт на GitHub.</p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                Нужен ли купленный Minecraft?
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  Для одиночной игры и игры по локальной сети достаточно офлайн-ника из 3–16 символов. Для лицензионных
+                  серверов можно войти в аккаунт Microsoft по Device Code Flow — для этого понадобится собственный Azure
+                  Client ID, который указывается в окне аккаунтов или в настройках.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                Какие версии и загрузчики поддерживаются?
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  Все версии из каталога Mojang: релизы, снапшоты и старые версии. Из загрузчиков — Vanilla и Fabric.
+                  Forge, NeoForge и Quilt пока не поддерживаются и отклоняются с понятной ошибкой.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                Где хранятся файлы и аккаунты?
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  В <code>%APPDATA%\BritonLauncher</code>: конфиг, папка <code>game/</code>, скачанные Java-рантаймы и
+                  кэш. Папку игры можно сменить в настройках — например, указать существующую <code>.minecraft</code>,
+                  версии из неё импортируются автоматически. Токены Microsoft хранятся локально и не передаются
+                  интерфейсу.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                Почему Windows SmartScreen предупреждает?
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  Установщик не подписан коммерческим сертификатом, поэтому система помечает его как «Неизвестный
+                  издатель». Для открытого проекта это нормально: сборку можно проверить по исходникам на GitHub.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                Как собрать лаунчер из исходников?
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  Нужны Node.js 22+ и npm. Клонируйте репозиторий, выполните <code>npm install</code>, затем
+                  <code>npm run dev</code> для разработки или <code>npm run dist</code> — установщик появится в
+                  <code>release/</code>.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                Работает ли лаунчер на Linux или macOS?
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  Сейчас поддерживается только Windows 10/11 x64. Интерфейс написан на Electron и React, но установщик
+                  и скрипты запуска рассчитаны на Windows.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =============================== FOOTER =============================== -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="BritonLauncher — наверх">
+            <img src="./assets/logo.svg" width="34" height="34" alt="" />
+            <span class="brand-word">Briton<span>Launcher</span></span>
+          </a>
+          <p>
+            Красивый и функциональный лаунчер Minecraft: Java Edition для Windows. Electron 45 · React 19 · TypeScript ·
+            Vite.
+          </p>
+        </div>
+        <div class="footer-cols">
+          <div>
+            <h3>Проект</h3>
+            <a href="https://github.com/KostyaProcrom/BritonLauncher" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://github.com/KostyaProcrom/BritonLauncher/releases" target="_blank" rel="noopener">Релизы</a>
+            <a href="https://github.com/KostyaProcrom/BritonLauncher/issues" target="_blank" rel="noopener">Сообщить о проблеме</a>
+          </div>
+          <div>
+            <h3>Разделы</h3>
+            <a href="#features">Возможности</a>
+            <a href="#preview">Интерфейс</a>
+            <a href="#install">Установка</a>
+            <a href="#faq">FAQ</a>
+          </div>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <p>© 2026 BritonLauncher · MIT License</p>
+        <p>Не связан с Mojang Studios или Microsoft. Minecraft — товарный знак Mojang Synergies AB.</p>
+      </div>
+    </footer>
+
+    <!-- ============================== LIGHTBOX ============================== -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр скриншота" hidden>
+      <button type="button" class="lightbox-close" data-lightbox-close aria-label="Закрыть просмотр">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+      </button>
+      <img id="lightbox-img" src="./assets/shots/home.webp" alt="" />
+    </div>
+  </body>
+</html>
