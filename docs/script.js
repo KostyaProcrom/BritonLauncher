@@ -5,7 +5,7 @@
   var THEME_KEY = 'briton-site-theme';
   var THEMES = ['premium', 'ember', 'royal', 'tide', 'venom'];
   var RELEASE_API = 'https://api.github.com/repos/KostyaProcrom/BritonLauncher/releases/latest';
-  var FALLBACK_VERSION = 'v2.1.0';
+  var FALLBACK_VERSION = 'v2.2.0';
   var FALLBACK_SIZE = '118 МБ';
 
   root.classList.add('js');
@@ -301,40 +301,69 @@
     return ok;
   }
 
-  function initCopy() {
-    var button = document.querySelector('[data-copy="dev-commands"]');
-    var source = document.getElementById('dev-commands');
-    if (!button || !source) return;
-    var defaultLabel = button.textContent;
-    var timer = null;
+  var toastTimer = null;
 
-    var feedback = function (ok) {
-      if (timer) window.clearTimeout(timer);
-      button.textContent = ok ? 'Скопировано' : 'Не удалось';
-      button.classList.toggle('copied', ok);
-      timer = window.setTimeout(function () {
-        button.textContent = defaultLabel;
-        button.classList.remove('copied');
-        timer = null;
-      }, 1900);
-    };
+  function showToast(message) {
+    var toast = document.getElementById('copy-toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.hidden = false;
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      toast.hidden = true;
+      toastTimer = null;
+    }, 3200);
+  }
 
-    button.addEventListener('click', function () {
-      var text = source.textContent || '';
+  function copyToClipboard(text) {
+    return new Promise(function (resolve) {
       var canUseClipboard = navigator.clipboard && typeof navigator.clipboard.writeText === 'function';
       if (canUseClipboard) {
         navigator.clipboard.writeText(text).then(
           function () {
-            feedback(true);
+            resolve(true);
           },
           function () {
-            feedback(fallbackCopy(text));
+            resolve(fallbackCopy(text));
           },
         );
       } else {
-        feedback(fallbackCopy(text));
+        resolve(fallbackCopy(text));
       }
     });
+  }
+
+  function initCopy() {
+    var buttons = document.querySelectorAll('[data-copy]');
+    for (var b = 0; b < buttons.length; b++) {
+      (function (button) {
+        var sourceId = button.getAttribute('data-copy');
+        var source = sourceId ? document.getElementById(sourceId) : null;
+        if (!source) return;
+        var defaultLabel = button.textContent;
+        var timer = null;
+
+        var feedback = function (ok) {
+          if (timer) window.clearTimeout(timer);
+          button.textContent = ok ? 'Скопировано' : 'Не удалось';
+          button.classList.toggle('copied', ok);
+          if (ok) {
+            var message = button.getAttribute('data-copy-toast');
+            if (message) showToast(message);
+          }
+          timer = window.setTimeout(function () {
+            button.textContent = defaultLabel;
+            button.classList.remove('copied');
+            timer = null;
+          }, 1900);
+        };
+
+        button.addEventListener('click', function () {
+          var text = source.textContent || '';
+          copyToClipboard(text).then(feedback);
+        });
+      })(buttons[b]);
+    }
   }
 
   function formatSize(bytes) {
@@ -416,7 +445,7 @@
           updateRelease(release);
         })
         .catch(function () {
-          /* Keep the static v2.1.0 fallback baked into the page. */
+          /* Keep the static v2.2.0 fallback baked into the page. */
         })
         .then(function () {
           if (timer) window.clearTimeout(timer);
