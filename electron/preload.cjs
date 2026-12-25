@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('briton', {
     openPath: invoke('app:open-path'),
     pickFolder: invoke('app:pick-folder'),
     pickFile: invoke('app:pick-file'),
+    copyText: invoke('app:copy-text'),
     openExternal: invoke('app:open-external'),
   },
   window: {
@@ -32,6 +33,11 @@ contextBridge.exposeInMainWorld('briton', {
   },
   config: {
     update: invoke('config:update'),
+  },
+  license: {
+    status: invoke('license:status'),
+    activate: invoke('license:activate'),
+    deactivate: invoke('license:deactivate'),
   },
   accounts: {
     addOffline: invoke('accounts:add-offline'),
@@ -87,6 +93,7 @@ contextBridge.exposeInMainWorld('briton', {
   },
   events: {
     onConfig: subscribe('config:updated'),
+    onLicense: subscribe('license:updated'),
     onProgress: subscribe('task:progress'),
     onLaunchState: subscribe('launch:state'),
     onLog: subscribe('launch:log'),

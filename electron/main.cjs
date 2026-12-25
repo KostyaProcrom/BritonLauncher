@@ -3,7 +3,7 @@
 const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, clipboard } = require('electron');
 
 // Allow isolated profiles for development/testing before anything touches userData.
 if (process.env.BRITON_USER_DATA) {
@@ -26,7 +26,7 @@ const { randomId, safeFileName } = require('./lib/util.cjs');
 
 // package.json is the source of truth: when Electron is started with a custom
 // entry script (dev/test harnesses) app.getVersion() reports Electron's version.
-let APP_VERSION = app.getVersion() || '2.1.0';
+let APP_VERSION = app.getVersion() || '2.2.0';
 try {
   const pkg = require(path.join(__dirname, '..', 'package.json'));
   if (pkg && pkg.version) APP_VERSION = pkg.version;
@@ -53,6 +53,7 @@ function wireBus() {
   bus.on('log', (data) => sendToRenderer('launch:log', data));
   bus.on('launch-log-cleared', () => sendToRenderer('launch-log-cleared'));
   bus.on('config', (data) => sendToRenderer('config:updated', data));
+  bus.on('license', (data) => sendToRenderer('license:updated', data));
   bus.on('minimize-window', () => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.minimize();
   });
@@ -234,8 +235,10 @@ function registerIpc() {
     } catch (err) {
       javaError = err.message;
     }
+    const license = store.getLicenseInfo();
     return {
       config: store.getPublicConfig(),
+      license,
       manifest,
       manifestError,
       javaList,
@@ -248,7 +251,7 @@ function registerIpc() {
         platform: process.platform,
         arch: process.arch,
         isPackaged: app.isPackaged,
-        edition: 'premium',
+        edition: license.active ? 'premium' : 'standard',
       },
     };
   });
@@ -284,9 +287,17 @@ function registerIpc() {
     return result.filePaths[0];
   });
 
+  handle('app:copy-text', async (text) => {
+    const value = typeof text === 'string' ? text : '';
+    if (!value || value.length > 4096) throw new Error('Некорректный текст для копирования');
+    await clipboard.writeText(value);
+    return { ok: true };
+  });
+
   handle('app:open-external', async (url) => {
-    if (!/^https?:\/\//i.test(String(url || ''))) throw new Error('Недопустимая ссылка');
-    await shell.openExternal(String(url));
+    const target = String(url || '').trim();
+    if (/[\r\n]/.test(target) || !/^https?:\/\//i.test(target)) throw new Error('Недопустимая ссылка');
+    await shell.openExternal(target);
     return { ok: true };
   });
 
@@ -300,8 +311,11 @@ function registerIpc() {
     return { ok: true, maximized: mainWindow.isMaximized() };
   });
 
-  // Config & accounts.
+  // Config, licensing & accounts.
   handle('config:update', (patch) => store.updateSettings(patch || {}));
+  handle('license:status', () => store.getLicenseInfo());
+  handle('license:activate', (key) => store.activateLicense(key));
+  handle('license:deactivate', () => store.deactivateLicense());
 
   handle('accounts:add-offline', (name) => auth.addOfflineAccount(name));
   handle('accounts:select', (id) => auth.selectAccount(id));

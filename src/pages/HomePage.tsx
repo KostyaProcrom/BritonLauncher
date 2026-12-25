@@ -11,6 +11,7 @@ import {
   Download,
   FolderOpen,
   LayoutGrid,
+  Lock,
   MemoryStick,
   Palette,
   Play,
@@ -59,7 +60,7 @@ export function HomePage() {
   const manifest = useAppStore((s) => s.manifest);
   const javaList = useAppStore((s) => s.javaList);
   const paths = useAppStore((s) => s.paths);
-  const appInfo = useAppStore((s) => s.appInfo);
+  const licensed = useAppStore((s) => s.license?.active === true);
   const setPage = useAppStore((s) => s.setPage);
   const applyConfig = useAppStore((s) => s.applyConfig);
   const setLogDrawerOpen = useAppStore((s) => s.setLogDrawerOpen);
@@ -166,7 +167,6 @@ export function HomePage() {
   if (!config) return null;
 
   const elapsed = formatClock(now - (launch.startedAt ?? now));
-  const isPremium = appInfo?.edition === 'premium';
   const progressTitle =
     task?.kind === 'java' ? 'Подготовка Java' : task?.kind === 'install' ? 'Установка сборки' : 'Подготовка к запуску';
   const errorText = launch.status === 'error' ? launch.error : null;
@@ -205,11 +205,21 @@ export function HomePage() {
                   'каталог версий'
                 )}
               </div>
-              {isPremium && (
+              {licensed ? (
                 <span className="premium-pill">
                   <Crown size={12} />
                   Premium
                 </span>
+              ) : (
+                <button
+                  type="button"
+                  className="premium-pill upsell"
+                  onClick={() => setPage('settings')}
+                  title="BritonLauncher Premium — 299 ₽ разово. Подробнее в настройках"
+                >
+                  <Lock size={11} />
+                  Premium · 299 ₽
+                </button>
               )}
             </div>
 

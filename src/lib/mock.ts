@@ -15,6 +15,7 @@ import type {
   InstalledResourcePack,
   JavaInfo,
   LaunchState,
+  LicenseInfo,
   LogLine,
   ModHit,
   ModSearchParams,
@@ -48,7 +49,7 @@ const defaultSettings: Settings = {
   javaPath: '',
   gameDir: '',
   jvmArgs: '',
-  accent: 'premium',
+  accent: 'ember',
   minimizeOnLaunch: false,
 };
 
@@ -675,6 +676,7 @@ function sortMockPacks(a: InstalledResourcePack, b: InstalledResourcePack): numb
 
 export function createMockBridge(): BritonBridge {
   let config = makeInitialConfig();
+  let licenseInfo: LicenseInfo = { active: false, keyId: '', issuedAt: 0, error: null };
   let sharedPacks: InstalledResourcePack[] = mockSharedPacks.map((pack) => ({ ...pack }));
   let launchState: LaunchState = { status: 'idle' };
   let logs: LogLine[] = [];
@@ -739,6 +741,7 @@ export function createMockBridge(): BritonBridge {
 
   const listeners = {
     config: new Set<(c: AppConfig) => void>(),
+    license: new Set<(l: LicenseInfo) => void>(),
     progress: new Set<(t: TaskProgress) => void>(),
     launch: new Set<(s: LaunchState) => void>(),
     log: new Set<(l: LogLine) => void>(),
@@ -746,6 +749,7 @@ export function createMockBridge(): BritonBridge {
   };
 
   const emitConfig = () => listeners.config.forEach((cb) => cb(structuredClone(config)));
+  const emitLicense = () => listeners.license.forEach((cb) => cb({ ...licenseInfo }));
   const emitLaunch = (state: LaunchState) => {
     launchState = state;
     listeners.launch.forEach((cb) => cb({ ...state }));
@@ -855,6 +859,7 @@ export function createMockBridge(): BritonBridge {
         await sleep(350);
         return {
           config: structuredClone(config),
+          license: { ...licenseInfo },
           manifest,
           manifestError: null,
           javaList,
@@ -862,7 +867,13 @@ export function createMockBridge(): BritonBridge {
           launchState: { ...launchState },
           logs: [...logs],
           paths,
-          appInfo: { version: '2.1.0', platform: 'win32', arch: 'x64', isPackaged: false, edition: 'premium' },
+          appInfo: {
+            version: '2.2.0',
+            platform: 'win32',
+            arch: 'x64',
+            isPackaged: false,
+            edition: licenseInfo.active ? 'premium' : 'standard',
+          },
         };
       },
       async manifest() {
@@ -887,6 +898,13 @@ export function createMockBridge(): BritonBridge {
         }
         return null;
       },
+      async copyText(text) {
+        if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          return { ok: true };
+        }
+        throw new Error('Буфер обмена недоступен');
+      },
       async openExternal() {
         return { ok: true };
       },
@@ -901,6 +919,11 @@ export function createMockBridge(): BritonBridge {
     },
     config: {
       async update(patch) {
+        if (patch.accent === 'premium' && !licenseInfo.active) {
+          throw new Error(
+            'Тема «Чёрное золото» доступна только в BritonLauncher Premium. Активируйте лицензионный ключ в настройках.',
+          );
+        }
         const prevGameDir = config.settings.gameDir;
         config = {
           ...config,
@@ -917,6 +940,47 @@ export function createMockBridge(): BritonBridge {
         }
         emitConfig();
         return structuredClone(config);
+      },
+    },
+    license: {
+      async status() {
+        return { ...licenseInfo };
+      },
+      async activate(rawKey) {
+        let key = String(rawKey || '').replace(/\s+/g, '');
+        if (!key) throw new Error('Введите лицензионный ключ.');
+        const ownedCandidate = /^owned-/i.test(key) || /-kosmosbot$/i.test(key);
+        if (ownedCandidate) {
+          key = key.replace(/^owned-/i, 'owned-').replace(/-kosmosbot$/i, '-kosmosbot');
+        } else {
+          key = key.replace(/^briton-/i, 'BRITON-');
+        }
+        const isBriton = /^BRITON-[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(key);
+        const isOwned = /^owned-.{6,64}-kosmosbot$/.test(key);
+        if (!ownedCandidate && !isBriton) {
+          throw new Error('Неверный формат ключа. Ключ должен быть формата BRITON-… или owned-…-kosmosbot.');
+        }
+        if (ownedCandidate && !isOwned) {
+          throw new Error('Неверный формат ключа. Ключ должен быть формата BRITON-… или owned-…-kosmosbot.');
+        }
+        await sleep(260);
+        // Web preview only: the real Electron build verifies the Ed25519 signature
+        // and checks owned-…-kosmosbot keys against the hash allowlist.
+        licenseInfo = isOwned
+          ? { active: true, keyId: 'OWNED-DEMO', issuedAt: 0, error: null }
+          : { active: true, keyId: 'DEMO2026', issuedAt: Date.now(), error: null };
+        if (config.settings.accent === 'ember') config.settings.accent = 'premium';
+        emitLicense();
+        emitConfig();
+        return { config: structuredClone(config), license: { ...licenseInfo } };
+      },
+      async deactivate() {
+        await sleep(200);
+        licenseInfo = { active: false, keyId: '', issuedAt: 0, error: null };
+        if (config.settings.accent === 'premium') config.settings.accent = 'ember';
+        emitLicense();
+        emitConfig();
+        return { config: structuredClone(config), license: { ...licenseInfo } };
       },
     },
     accounts: {
@@ -1614,6 +1678,10 @@ export function createMockBridge(): BritonBridge {
       onConfig(cb) {
         listeners.config.add(cb);
         return () => listeners.config.delete(cb);
+      },
+      onLicense(cb) {
+        listeners.license.add(cb);
+        return () => listeners.license.delete(cb);
       },
       onProgress(cb) {
         listeners.progress.add(cb);

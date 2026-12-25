@@ -182,6 +182,18 @@ export interface AppConfig {
   resourcePackMeta: Record<string, ModMeta>;
 }
 
+export interface LicenseInfo {
+  active: boolean;
+  keyId: string;
+  issuedAt: number;
+  error: string | null;
+}
+
+export interface LicenseResponse {
+  config: AppConfig;
+  license: LicenseInfo;
+}
+
 export interface VersionSummary {
   id: string;
   type: VersionType;
@@ -295,6 +307,7 @@ export interface AppInfo {
 
 export interface Bootstrap {
   config: AppConfig;
+  license: LicenseInfo;
   manifest: VersionManifest | null;
   manifestError: string | null;
   javaList: JavaInfo[];
@@ -403,6 +416,7 @@ export interface BritonBridge {
     openPath(targetPath?: string): Promise<{ ok: boolean; path: string }>;
     pickFolder(defaultPath?: string): Promise<string | null>;
     pickFile(options?: { title?: string; filters?: Array<{ name: string; extensions: string[] }> }): Promise<string | null>;
+    copyText(text: string): Promise<{ ok: boolean }>;
     openExternal(url: string): Promise<{ ok: boolean }>;
   };
   window: {
@@ -411,6 +425,11 @@ export interface BritonBridge {
   };
   config: {
     update(patch: Partial<Settings> & { microsoftClientId?: string }): Promise<AppConfig>;
+  };
+  license: {
+    status(): Promise<LicenseInfo>;
+    activate(key: string): Promise<LicenseResponse>;
+    deactivate(): Promise<LicenseResponse>;
   };
   accounts: {
     addOffline(name: string): Promise<{ account: Account; existed: boolean; config: AppConfig }>;
@@ -470,6 +489,7 @@ export interface BritonBridge {
   };
   events: {
     onConfig(callback: (config: AppConfig) => void): () => void;
+    onLicense(callback: (license: LicenseInfo) => void): () => void;
     onProgress(callback: (task: TaskProgress) => void): () => void;
     onLaunchState(callback: (state: LaunchState) => void): () => void;
     onLog(callback: (line: LogLine) => void): () => void;

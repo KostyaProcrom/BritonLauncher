@@ -1,7 +1,7 @@
 {
   "name": "briton-launcher",
   "productName": "BritonLauncher",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "BritonLauncher — красивый лаунчер Minecraft для Windows",
   "author": "BritonLauncher",
   "license": "MIT",
@@ -15,7 +15,10 @@
     "electron": "electron .",
     "icons": "node scripts/gen-icons.mjs",
     "dist": "npm run build && electron-builder --win",
-    "dist:dir": "npm run build && electron-builder --win --dir"
+    "dist:dir": "npm run build && electron-builder --win --dir",
+    "license:keygen": "node tools/keygen-license.cjs",
+    "license:issue": "node tools/issue-license.cjs",
+    "license:verify": "node tools/verify-license.cjs"
   },
   "dependencies": {
     "adm-zip": "^0.5.16",

@@ -6,6 +6,7 @@ import { BrandMark } from './Brand';
 export function Titlebar() {
   const maximized = useAppStore((s) => s.maximized);
   const config = useAppStore((s) => s.config);
+  const licensed = useAppStore((s) => s.license?.active === true);
   const launch = useAppStore((s) => s.launch);
   const tasks = useAppStore((s) => s.tasks);
   const logDrawerOpen = useAppStore((s) => s.logDrawerOpen);
@@ -71,10 +72,12 @@ export function Titlebar() {
         <BrandMark size={26} />
         <div className="titlebar-brand-text">
           <span className="titlebar-brand-name">BRITON</span>
-          <span className="titlebar-brand-tag premium">
-            <Crown size={9} />
-            Premium
-          </span>
+          {licensed && (
+            <span className="titlebar-brand-tag premium">
+              <Crown size={9} />
+              Premium
+            </span>
+          )}
         </div>
       </div>
 

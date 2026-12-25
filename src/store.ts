@@ -5,6 +5,8 @@ import type {
   AppInfo,
   JavaInfo,
   LaunchState,
+  LicenseInfo,
+  LicenseResponse,
   LogLine,
   Paths,
   Settings,
@@ -21,6 +23,7 @@ interface AppStore {
   ready: boolean;
   bootError: string | null;
   config: AppConfig | null;
+  license: LicenseInfo | null;
   manifest: VersionManifest | null;
   manifestError: string | null;
   javaList: JavaInfo[];
@@ -45,6 +48,8 @@ interface AppStore {
   refreshManifest: () => Promise<void>;
   refreshJava: () => Promise<void>;
   updateSettings: (patch: Partial<Settings> & { microsoftClientId?: string }) => Promise<void>;
+  activateLicense: (key: string) => Promise<{ ok: boolean; error?: string }>;
+  deactivateLicense: () => Promise<{ ok: boolean; error?: string }>;
   pushToast: (type: ToastType, title: string, message?: string) => void;
   dismissToast: (id: string) => void;
   setLogDrawerOpen: (open: boolean) => void;
@@ -58,10 +63,16 @@ let listenersBound = false;
 let toastSeq = 0;
 const skinRequests = new Map<string, Promise<SkinResponse | undefined>>();
 
+function appInfoWithLicense(appInfo: AppInfo | null, license: LicenseInfo): AppInfo | null {
+  if (!appInfo) return appInfo;
+  return { ...appInfo, edition: license.active ? 'premium' : 'standard' };
+}
+
 export const useAppStore = create<AppStore>((set, get) => ({
   ready: false,
   bootError: null,
   config: null,
+  license: null,
   manifest: null,
   manifestError: null,
   javaList: [],
@@ -86,6 +97,9 @@ export const useAppStore = create<AppStore>((set, get) => ({
       if (!listenersBound) {
         listenersBound = true;
         bridge.events.onConfig((config) => set({ config }));
+        bridge.events.onLicense((license) => {
+          set((state) => ({ license, appInfo: appInfoWithLicense(state.appInfo, license) }));
+        });
         bridge.events.onProgress((task) => {
           set((state) => {
             const tasks = { ...state.tasks };
@@ -126,6 +140,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
           ready: true,
           bootError: null,
           config: boot.config,
+          license: boot.license,
           manifest: boot.manifest,
           manifestError: boot.manifestError,
           javaList: boot.javaList,
@@ -200,6 +215,34 @@ export const useAppStore = create<AppStore>((set, get) => ({
     } catch (err) {
       set({ config: current });
       get().pushToast('error', 'Не удалось сохранить настройки', cleanError(err));
+    }
+  },
+
+  async activateLicense(key) {
+    try {
+      const result: LicenseResponse = await bridge.license.activate(key);
+      set((state) => ({
+        config: result.config,
+        license: result.license,
+        appInfo: appInfoWithLicense(state.appInfo, result.license),
+      }));
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: cleanError(err) };
+    }
+  },
+
+  async deactivateLicense() {
+    try {
+      const result: LicenseResponse = await bridge.license.deactivate();
+      set((state) => ({
+        config: result.config,
+        license: result.license,
+        appInfo: appInfoWithLicense(state.appInfo, result.license),
+      }));
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: cleanError(err) };
     }
   },
 

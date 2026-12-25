@@ -17,6 +17,7 @@ export function Sidebar() {
   const setPage = useAppStore((s) => s.setPage);
   const config = useAppStore((s) => s.config);
   const appInfo = useAppStore((s) => s.appInfo);
+  const licensed = useAppStore((s) => s.license?.active === true);
   const setAccountModalOpen = useAppStore((s) => s.setAccountModalOpen);
 
   const account = config?.accounts.find((a) => a.id === config.selectedAccountId) ?? config?.accounts[0];
@@ -73,11 +74,15 @@ export function Sidebar() {
       )}
 
       <div className="sidebar-foot">
-        <span>BritonLauncher v{appInfo?.version || '2.1.0'}</span>
-        <span className="sidebar-premium">
-          <Crown size={10} />
-          Premium
-        </span>
+        <span>BritonLauncher v{appInfo?.version || '2.2.0'}</span>
+        {licensed ? (
+          <span className="sidebar-premium">
+            <Crown size={10} />
+            Premium
+          </span>
+        ) : (
+          <span className="sidebar-free">Free</span>
+        )}
       </div>
     </aside>
   );

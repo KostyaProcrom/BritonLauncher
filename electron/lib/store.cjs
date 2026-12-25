@@ -6,10 +6,12 @@ const path = require('node:path');
 const { app } = require('electron');
 const { bus } = require('./bus.cjs');
 const { randomId, offlineUuid, clamp } = require('./util.cjs');
+const { normalizeKey, verifyLicenseKey } = require('./license.cjs');
 
 const DEFAULT_RAM = 4096;
-const DEFAULT_ACCENT = 'premium';
-const ACCENTS = ['premium', 'ember', 'royal', 'tide', 'venom'];
+const DEFAULT_ACCENT = 'ember';
+const ACCENTS = ['ember', 'royal', 'tide', 'venom', 'premium'];
+const STORED_LICENSE_ERROR = 'Сохранённый ключ не прошёл проверку. Введите действующий лицензионный ключ.';
 
 let config = null;
 let configPath = '';
@@ -36,6 +38,7 @@ function createDefaultConfig() {
     microsoftClientId: '',
     modMeta: {},
     resourcePackMeta: {},
+    licenseKey: '',
   };
 }
 
@@ -122,6 +125,12 @@ function sanitizeConfig(raw) {
     cfg.resourcePackMeta && typeof cfg.resourcePackMeta === 'object' && !Array.isArray(cfg.resourcePackMeta)
       ? cfg.resourcePackMeta
       : {};
+  out.licenseKey = normalizeKey(cfg.licenseKey).slice(0, 512);
+
+  // The Premium accent is derived from a verified license, never from config alone.
+  if (s.accent === 'premium' && !verifyLicenseKey(out.licenseKey).valid) {
+    s.accent = DEFAULT_ACCENT;
+  }
   return out;
 }
 
@@ -193,6 +202,58 @@ function getPublicConfig() {
     modMeta: { ...cfg.modMeta },
     resourcePackMeta: { ...cfg.resourcePackMeta },
   };
+}
+
+/**
+ * Public licensing state derived from the stored key. The raw key never leaves
+ * the main process.
+ * @returns {{ active: boolean, keyId: string, issuedAt: number, error: string | null }}
+ */
+function getLicenseInfo() {
+  const cfg = getConfig();
+  const key = typeof cfg.licenseKey === 'string' ? cfg.licenseKey : '';
+  if (!key) return { active: false, keyId: '', issuedAt: 0, error: null };
+  const result = verifyLicenseKey(key);
+  if (!result.valid) {
+    return { active: false, keyId: '', issuedAt: 0, error: STORED_LICENSE_ERROR };
+  }
+  return { active: true, keyId: result.keyId, issuedAt: result.issuedAt, error: null };
+}
+
+async function broadcastLicenseAndConfig() {
+  const license = getLicenseInfo();
+  bus.emit('license', license);
+  bus.emit('config', getPublicConfig());
+  return { config: getPublicConfig(), license };
+}
+
+/** Verifies and stores a Premium license key; unlocks the Premium accent by default. */
+async function activateLicense(rawKey) {
+  const key = normalizeKey(typeof rawKey === 'string' ? rawKey : '');
+  const result = verifyLicenseKey(key);
+  if (!result.valid) {
+    throw new Error(result.error || 'Ключ недействителен.');
+  }
+  await mutate(
+    (cfg) => {
+      cfg.licenseKey = key;
+      if (cfg.settings.accent === DEFAULT_ACCENT) cfg.settings.accent = 'premium';
+    },
+    { broadcast: false },
+  );
+  return broadcastLicenseAndConfig();
+}
+
+/** Removes the stored license and falls back to the free default accent. */
+async function deactivateLicense() {
+  await mutate(
+    (cfg) => {
+      cfg.licenseKey = '';
+      if (cfg.settings.accent === 'premium') cfg.settings.accent = DEFAULT_ACCENT;
+    },
+    { broadcast: false },
+  );
+  return broadcastLicenseAndConfig();
 }
 
 async function persist() {
@@ -314,6 +375,9 @@ async function mutate(fn, { broadcast = true } = {}) {
 }
 
 async function updateSettings(patch = {}) {
+  if (patch && patch.accent === 'premium' && !getLicenseInfo().active) {
+    throw new Error('Тема «Чёрное золото» доступна только в BritonLauncher Premium. Активируйте лицензионный ключ в настройках.');
+  }
   const allowed = ['ramMb', 'javaPath', 'gameDir', 'jvmArgs', 'accent', 'minimizeOnLaunch'];
   let gameDirChanged = false;
   await mutate((cfg) => {
@@ -337,6 +401,9 @@ module.exports = {
   getConfig,
   getPaths,
   getPublicConfig,
+  getLicenseInfo,
+  activateLicense,
+  deactivateLicense,
   resolveGameDir,
   profilesWithInstalled,
   scanInstalledVersions,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   Check,
   CircleAlert,
@@ -10,11 +10,14 @@ import {
   FolderOpen,
   Info,
   KeyRound,
+  Lock,
+  LogOut,
   MemoryStick,
   Palette,
   RefreshCw,
   RotateCcw,
   Save,
+  Send,
   ShieldCheck,
   Sparkles,
   Zap,
@@ -23,6 +26,7 @@ import { Toggle } from '../components/ui';
 import { bridge, cleanError, isElectron } from '../lib/bridge';
 import { useAppStore } from '../store';
 import { ramLabel } from '../lib/format';
+import { PREMIUM_CHANNEL, PREMIUM_CONTACT, PREMIUM_PRICE } from '../lib/premium';
 import type { Accent } from '../types';
 
 const RAM_MIN = 1024;
@@ -65,6 +69,15 @@ function clampRam(value: number) {
   return Math.max(RAM_MIN, Math.min(RAM_MAX, Math.round(value / RAM_STEP) * RAM_STEP));
 }
 
+function formatLicenseDate(ms: number) {
+  if (!ms) return '—';
+  try {
+    return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ms));
+  } catch {
+    return new Date(ms).toLocaleDateString('ru-RU');
+  }
+}
+
 function CopyPath({ value }: { value?: string }) {
   const pushToast = useAppStore((s) => s.pushToast);
   const copy = async () => {
@@ -90,15 +103,105 @@ function CopyPath({ value }: { value?: string }) {
 
 export function SettingsPage() {
   const config = useAppStore((s) => s.config);
+  const license = useAppStore((s) => s.license);
   const javaList = useAppStore((s) => s.javaList);
   const javaError = useAppStore((s) => s.javaError);
   const paths = useAppStore((s) => s.paths);
   const appInfo = useAppStore((s) => s.appInfo);
   const updateSettings = useAppStore((s) => s.updateSettings);
+  const activateLicense = useAppStore((s) => s.activateLicense);
+  const deactivateLicense = useAppStore((s) => s.deactivateLicense);
   const refreshJava = useAppStore((s) => s.refreshJava);
   const pushToast = useAppStore((s) => s.pushToast);
 
   const settings = config?.settings;
+  const isPremium = license?.active === true;
+
+  // ------------------------------ License ------------------------------
+  const [licenseInput, setLicenseInput] = useState('');
+  const [licenseError, setLicenseError] = useState<string | null>(null);
+  const [licenseNotice, setLicenseNotice] = useState<string | null>(null);
+  const [activating, setActivating] = useState(false);
+  const [deactivating, setDeactivating] = useState(false);
+  const [confirmDeactivate, setConfirmDeactivate] = useState(false);
+  const licenseInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isPremium) {
+      setLicenseError(null);
+      setLicenseInput('');
+    } else {
+      setConfirmDeactivate(false);
+    }
+  }, [isPremium]);
+
+  const promptActivation = (message: string) => {
+    setLicenseError(null);
+    setLicenseNotice(message);
+    if (isPremium) return;
+    window.requestAnimationFrame(() => {
+      const input = licenseInputRef.current;
+      if (!input) return;
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      input.focus({ preventScroll: true });
+    });
+  };
+
+  const copyBuyerContact = async () => {
+    try {
+      if (isElectron) await bridge.app.copyText(PREMIUM_CONTACT);
+      else await navigator.clipboard.writeText(PREMIUM_CONTACT);
+      pushToast('success', 'Контакт для покупки скопирован', `${PREMIUM_CONTACT} · ${PREMIUM_CHANNEL} · Premium ${PREMIUM_PRICE} разово`);
+    } catch {
+      pushToast('info', `Напишите в ${PREMIUM_CHANNEL}`, `${PREMIUM_CONTACT} · Premium ${PREMIUM_PRICE} разово`);
+    }
+  };
+
+  const submitLicense = async (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault();
+    if (activating) return;
+    const value = licenseInput.trim();
+    if (!value) {
+      setLicenseError('Введите лицензионный ключ.');
+      licenseInputRef.current?.focus();
+      return;
+    }
+    setActivating(true);
+    setLicenseError(null);
+    setLicenseNotice(null);
+    const result = await activateLicense(value);
+    setActivating(false);
+    if (!result.ok) {
+      setLicenseError(result.error || 'Не удалось активировать ключ.');
+      licenseInputRef.current?.focus();
+      return;
+    }
+    setLicenseInput('');
+    pushToast('success', 'BritonLauncher Premium активирован', 'Тема «Чёрное золото», JVM-пресеты и Premium-бейджи открыты.');
+  };
+
+  const doDeactivate = async () => {
+    if (deactivating) return;
+    setDeactivating(true);
+    const result = await deactivateLicense();
+    setDeactivating(false);
+    setConfirmDeactivate(false);
+    setLicenseNotice(null);
+    setLicenseError(null);
+    if (!result.ok) {
+      pushToast('error', 'Не удалось деактивировать ключ', result.error || 'Попробуйте ещё раз');
+      return;
+    }
+    pushToast('info', 'Ключ деактивирован', 'Premium-тема и JVM-пресеты снова закрыты. Ключ можно активировать повторно.');
+  };
+
+  const selectTheme = (theme: (typeof THEMES)[number]) => {
+    if (theme.premium && !isPremium) {
+      promptActivation('Тема «Чёрное золото» доступна в Premium. Активируйте лицензионный ключ, чтобы включить её.');
+      return;
+    }
+    void updateSettings({ accent: theme.id });
+  };
 
   // ------------------------------ RAM ------------------------------
   const [ram, setRam] = useState(settings?.ramMb ?? 4096);
@@ -152,6 +255,10 @@ export function SettingsPage() {
   };
 
   const applyJvmPreset = async (preset: (typeof JVM_PRESETS)[number]) => {
+    if (!isPremium) {
+      promptActivation(`Пресет «${preset.name}» доступен в Premium. Активируйте лицензионный ключ или введите флаги вручную.`);
+      return;
+    }
     setJvmArgs(preset.args);
     await updateSettings({ jvmArgs: preset.args });
     pushToast('success', `Пресет «${preset.name}» применён`, 'Аргументы JVM сохранены');
@@ -252,6 +359,8 @@ export function SettingsPage() {
 
   const ramPercent = ((Math.min(RAM_MAX, Math.max(RAM_MIN, ram)) - RAM_MIN) / (RAM_MAX - RAM_MIN)) * 100;
   const ramIsPreset = RAM_PRESETS.includes(ram);
+  const licenseErrorMessage = licenseError || (!isPremium ? license?.error : null);
+  const licenseHintMessage = licenseErrorMessage ? null : licenseNotice;
 
   return (
     <div className="page">
@@ -273,31 +382,162 @@ export function SettingsPage() {
 
       <div className="settings-grid">
         {/* ============================ Premium ============================ */}
-        <section className="premium-banner span-2">
-          <span className="premium-banner-icon">
-            <Crown size={24} />
-          </span>
-          <div className="premium-banner-text">
-            <div className="premium-banner-eyebrow">BritonLauncher Premium</div>
-            <h2 className="premium-banner-title">Премиум-версия активирована</h2>
-            <p className="premium-banner-sub">
-              Эксклюзивная тема «Чёрное золото», премиум-пресеты JVM и все возможности лаунчера — RP-сборки,
-              ресурс-паки, моды и запуск Minecraft без ограничений.
-            </p>
+        <section className={`premium-banner span-2 ${isPremium ? 'is-active' : 'is-free'}`}>
+          <div className="premium-banner-head">
+            <span className="premium-banner-icon">
+              <Crown size={24} />
+            </span>
+            <div className="premium-banner-text">
+              <div className="premium-banner-eyebrow">BritonLauncher Premium</div>
+              <h2 className="premium-banner-title">
+                {isPremium ? 'Premium активирован' : 'Откройте «Чёрное золото»'}
+              </h2>
+              <p className="premium-banner-sub">
+                {isPremium
+                  ? 'Тема «Чёрное золото», 3 JVM-пресета и Premium-бейджи открыты. Лицензия сохранена на этом компьютере.'
+                  : 'Разовая покупка за 299 ₽: эксклюзивная тема, 3 JVM-пресета и Premium-бейджи. RP-сборки, ресурс-паки, моды и запуск игры остаются бесплатными.'}
+              </p>
+            </div>
+            <div className="premium-banner-side">
+              {isPremium ? (
+                <span className="premium-active-pill">
+                  <Check size={12} strokeWidth={3} />
+                  Premium активен
+                </span>
+              ) : (
+                <div className="premium-price-badge" aria-label={`Цена Premium — ${PREMIUM_PRICE} разово`}>
+                  <b>{PREMIUM_PRICE}</b>{' '}
+                  <span>разово</span>
+                </div>
+              )}
+            </div>
           </div>
-          <div className="premium-banner-side">
-            {settings.accent === 'premium' ? (
-              <span className="premium-active-pill">
-                <Check size={12} strokeWidth={3} />
-                Тема Premium активна
-              </span>
-            ) : (
-              <button className="btn btn-primary btn-sm" onClick={() => void updateSettings({ accent: 'premium' })}>
-                <Crown size={13} />
-                Включить тему Premium
-              </button>
-            )}
-          </div>
+
+          {isPremium ? (
+            <div className="license-active-panel">
+              <div className="license-facts">
+                <div className="license-fact">
+                  <span>Лицензионный ключ</span>
+                  <b className="mono">{license?.keyId || '—'}</b>
+                </div>
+                <div className="license-fact">
+                  <span>Выдан</span>
+                  <b>{formatLicenseDate(license?.issuedAt || 0)}</b>
+                </div>
+                <div className="license-fact">
+                  <span>Срок действия</span>
+                  <b>Бессрочно · офлайн</b>
+                </div>
+              </div>
+              <div className="license-active-actions">
+                {settings.accent !== 'premium' && (
+                  <button className="btn btn-premium btn-sm" onClick={() => void updateSettings({ accent: 'premium' })}>
+                    <Crown size={13} />
+                    Включить тему «Чёрное золото»
+                  </button>
+                )}
+                {confirmDeactivate ? (
+                  <div className="license-confirm">
+                    <span>Закрыть Premium на этом компьютере?</span>
+                    <button
+                      className="btn btn-danger-soft btn-sm"
+                      onClick={() => void doDeactivate()}
+                      disabled={deactivating}
+                    >
+                      {deactivating ? <RefreshCw size={13} className="spin" /> : <LogOut size={13} />}
+                      {deactivating ? 'Деактивация…' : 'Да, деактивировать'}
+                    </button>
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => setConfirmDeactivate(false)}
+                      disabled={deactivating}
+                    >
+                      Отмена
+                    </button>
+                  </div>
+                ) : (
+                  <button className="btn btn-ghost btn-sm license-deactivate-btn" onClick={() => setConfirmDeactivate(true)}>
+                    <LogOut size={13} />
+                    Деактивировать ключ
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="premium-buy-row">
+              <div className="premium-buy">
+                <div className="premium-buy-title">Как купить ключ</div>
+                <p className="premium-buy-text">
+                  Покупка в <b>{PREMIUM_CHANNEL}</b> у <b>{PREMIUM_CONTACT}</b> — напишите продавцу, согласуйте оплату и
+                  получите лицензионный ключ. Цена Premium — <b>{PREMIUM_PRICE}</b> разово, без подписки.
+                </p>
+                <div className="premium-buy-actions">
+                  <button
+                    className="btn btn-premium btn-sm"
+                    onClick={() => void copyBuyerContact()}
+                    title={`Скопировать ${PREMIUM_CONTACT} для покупки в ${PREMIUM_CHANNEL}`}
+                  >
+                    <Send size={14} />
+                    Купить Premium · {PREMIUM_PRICE}
+                  </button>
+                  <button className="btn btn-ghost btn-sm" onClick={() => void copyBuyerContact()}>
+                    <Copy size={13} />
+                    Скопировать {PREMIUM_CONTACT}
+                  </button>
+                </div>
+              </div>
+
+              <form className="premium-activate" onSubmit={(event) => void submitLicense(event)} noValidate>
+                <label className="premium-activate-label" htmlFor="premium-license-input">
+                  Лицензионный ключ
+                </label>
+                <div className="license-input-row">
+                  <input
+                    id="premium-license-input"
+                    ref={licenseInputRef}
+                    className={`input mono license-input ${licenseErrorMessage ? 'invalid' : ''}`}
+                    value={licenseInput}
+                    onChange={(event) => {
+                      setLicenseInput(event.target.value);
+                      if (licenseError) setLicenseError(null);
+                      if (licenseNotice) setLicenseNotice(null);
+                    }}
+                    placeholder="BRITON-… или owned-…"
+                    spellCheck={false}
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    maxLength={512}
+                    aria-invalid={Boolean(licenseErrorMessage)}
+                    aria-describedby="premium-license-hint"
+                  />
+                  <button
+                    type="submit"
+                    className="btn btn-premium-outline btn-sm"
+                    disabled={activating || !licenseInput.trim()}
+                  >
+                    {activating ? <RefreshCw size={14} className="spin" /> : <KeyRound size={14} />}
+                    {activating ? 'Проверка…' : 'Активировать'}
+                  </button>
+                </div>
+                {licenseErrorMessage ? (
+                  <div className="license-message error" role="alert">
+                    <CircleAlert size={14} />
+                    <span>{licenseErrorMessage}</span>
+                  </div>
+                ) : licenseHintMessage ? (
+                  <div className="license-message notice" role="status">
+                    <Info size={14} />
+                    <span>{licenseHintMessage}</span>
+                  </div>
+                ) : null}
+                <span className="field-hint" id="premium-license-hint">
+                  Ключ проверяется офлайн и сохраняется локально. После активации тема «Чёрное золото», JVM-пресеты и
+                  Premium-бейджи включаются сразу.
+                </span>
+              </form>
+            </div>
+          )}
         </section>
 
         {/* ============================ Performance ============================ */}
@@ -385,7 +625,7 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <div className="jvm-presets">
+            <div className={`jvm-presets ${isPremium ? '' : 'is-locked'}`}>
               <div className="jvm-presets-head">
                 <Crown size={13} />
                 <span>Премиум-пресеты JVM</span>
@@ -393,18 +633,23 @@ export function SettingsPage() {
               </div>
               <div className="jvm-preset-grid">
                 {JVM_PRESETS.map((preset) => {
-                  const active = jvmArgs.trim() === preset.args;
+                  const active = isPremium && jvmArgs.trim() === preset.args;
                   return (
                     <button
                       key={preset.id}
                       type="button"
-                      className={`jvm-preset ${active ? 'active' : ''}`}
+                      className={`jvm-preset ${active ? 'active' : ''} ${isPremium ? '' : 'locked'}`}
                       onClick={() => void applyJvmPreset(preset)}
-                      title={preset.args}
+                      title={
+                        isPremium
+                          ? preset.args
+                          : 'Доступно в BritonLauncher Premium — нажмите, чтобы активировать ключ'
+                      }
                       aria-pressed={active}
+                      data-locked={isPremium ? undefined : 'true'}
                     >
                       <span className="jvm-preset-top">
-                        <Zap size={12} />
+                        {isPremium ? <Zap size={12} /> : <Lock size={12} />}
                         <b>{preset.name}</b>
                         {active && <Check size={12} strokeWidth={3} className="jvm-preset-check" />}
                       </span>
@@ -414,7 +659,9 @@ export function SettingsPage() {
                 })}
               </div>
               <p className="field-hint">
-                Пресеты подставляют проверенные флаги G1GC и сразу сохраняются — их можно отредактировать вручную.
+                {isPremium
+                  ? 'Пресеты подставляют проверенные флаги G1GC и сразу сохраняются — их можно отредактировать вручную.'
+                  : 'Пресеты открываются с лицензионным ключом Premium. Аргументы JVM выше можно вводить и сохранять вручную бесплатно.'}
               </p>
             </div>
           </div>
@@ -434,14 +681,22 @@ export function SettingsPage() {
           <div className="settings-body">
             <div className="theme-grid">
               {THEMES.map((theme) => {
-                const active = settings.accent === theme.id;
+                const locked = Boolean(theme.premium && !isPremium);
+                const active = settings.accent === theme.id && !locked;
                 return (
                   <button
                     key={theme.id}
-                    className={`theme-swatch ${theme.premium ? 'premium' : ''} ${active ? 'active' : ''}`}
-                    onClick={() => void updateSettings({ accent: theme.id })}
+                    type="button"
+                    className={`theme-swatch ${theme.premium ? 'premium' : ''} ${locked ? 'locked' : ''} ${active ? 'active' : ''}`}
+                    onClick={() => selectTheme(theme)}
                     style={{ ['--sw-from' as string]: theme.from, ['--sw-to' as string]: theme.to }}
                     aria-pressed={active}
+                    data-locked={locked ? 'true' : undefined}
+                    title={
+                      locked
+                        ? 'Тема «Чёрное золото» доступна в BritonLauncher Premium — нажмите, чтобы активировать ключ'
+                        : undefined
+                    }
                   >
                     <span className="theme-orb" />
                     <span className="theme-info">
@@ -456,11 +711,15 @@ export function SettingsPage() {
                       </span>
                       <span className="theme-desc">{theme.desc}</span>
                     </span>
-                    {active && (
+                    {active ? (
                       <span className="theme-check">
                         <Check size={11} strokeWidth={3.5} />
                       </span>
-                    )}
+                    ) : locked ? (
+                      <span className="theme-lock">
+                        <Lock size={11} />
+                      </span>
+                    ) : null}
                   </button>
                 );
               })}
@@ -727,19 +986,27 @@ export function SettingsPage() {
             </span>
             <div className="settings-card-head-text">
               <h2 className="settings-title">О программе</h2>
-              <p className="settings-sub">BritonLauncher Premium — быстрый и красивый лаунчер Minecraft: Java Edition</p>
+              <p className="settings-sub">BritonLauncher — быстрый и красивый лаунчер Minecraft: Java Edition</p>
             </div>
-            <span className="chip chip-premium" style={{ marginLeft: 'auto' }}>
-              <Crown size={11} />
-              Premium · v{appInfo?.version || '2.1.0'}
-            </span>
+            {isPremium ? (
+              <span className="chip chip-premium" style={{ marginLeft: 'auto' }}>
+                <Crown size={11} />
+                Premium · v{appInfo?.version || '2.2.0'}
+              </span>
+            ) : (
+              <span className="chip" style={{ marginLeft: 'auto' }}>
+                Free · v{appInfo?.version || '2.2.0'}
+              </span>
+            )}
           </div>
           <div className="settings-body">
             <div className="about-grid">
               <div className="about-item">
                 <span className="about-label">Редакция</span>
                 <span className="about-value">
-                  Premium — все возможности открыты: тема «Чёрное золото», JVM-пресеты, RP-сборки и ресурс-паки
+                  {isPremium
+                    ? `Premium — активна лицензия ${license?.keyId || '—'}. Открыты тема «Чёрное золото», JVM-пресеты и Premium-бейджи.`
+                    : `Free — RP-сборки, ресурс-паки, моды, версии и запуск игры бесплатны. Premium открывает тему «Чёрное золото», JVM-пресеты и бейджи за ${PREMIUM_PRICE}.`}
                 </span>
               </div>
               <div className="about-item">

@@ -19,6 +19,7 @@ export function App() {
   const ready = useAppStore((s) => s.ready);
   const bootError = useAppStore((s) => s.bootError);
   const config = useAppStore((s) => s.config);
+  const license = useAppStore((s) => s.license);
   const page = useAppStore((s) => s.page);
   const init = useAppStore((s) => s.init);
   const setMaximized = useAppStore((s) => s.setMaximized);
@@ -27,8 +28,10 @@ export function App() {
     void init().catch(() => {});
   }, [init]);
 
-  // Keep the CSS theme in sync with the accent saved in settings.
-  const accent = config?.settings.accent ?? 'premium';
+  // Keep the CSS theme in sync with the accent saved in settings. The Premium
+  // accent is only ever applied while a verified license is active.
+  const savedAccent = config?.settings.accent ?? 'ember';
+  const accent = savedAccent === 'premium' && !license?.active ? 'ember' : savedAccent;
   useEffect(() => {
     document.documentElement.dataset.theme = accent;
   }, [accent]);
