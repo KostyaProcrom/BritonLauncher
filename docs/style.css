@@ -160,12 +160,12 @@
   --warning: #ffb648;
   --success: #43d68a;
 
-  --accent: #ff5d4a;
-  --accent-2: #ffa14a;
-  --accent-3: #ffd58a;
-  --accent-rgb: 255, 93, 74;
-  --accent-2-rgb: 255, 161, 74;
-  --on-accent: #220a05;
+  --accent: #f0b44c;
+  --accent-2: #ffe08a;
+  --accent-3: #fff3cf;
+  --accent-rgb: 240, 180, 76;
+  --accent-2-rgb: 255, 224, 138;
+  --on-accent: #241603;
 
   --radius-xl: 26px;
   --radius-lg: 20px;
@@ -177,6 +177,15 @@
   --header-h: 72px;
   --container: 1200px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme='premium'] {
+  --accent: #f0b44c;
+  --accent-2: #ffe08a;
+  --accent-3: #fff3cf;
+  --accent-rgb: 240, 180, 76;
+  --accent-2-rgb: 255, 224, 138;
+  --on-accent: #241603;
 }
 
 [data-theme='ember'] {
@@ -607,6 +616,11 @@ pre code {
   box-shadow:
     0 0 0 2px var(--bg),
     0 0 0 3.3px rgba(255, 255, 255, 0.78);
+}
+
+.theme-dot[data-set-theme='premium']::before,
+.swatch[data-set-theme='premium'] {
+  background: linear-gradient(135deg, #f0b44c, #ffe08a);
 }
 
 .theme-dot[data-set-theme='ember']::before,
@@ -2074,6 +2088,7 @@ html.reveal-ready [data-reveal].is-visible {
 
   .bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
   }
 
   .feature.wide,

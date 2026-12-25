@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="ember">
+<html lang="ru" data-theme="premium">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,7 +10,7 @@
     <title>BritonLauncher — красивый лаунчер Minecraft: Java Edition для Windows</title>
     <meta
       name="description"
-      content="BritonLauncher — бесплатный лаунчер Minecraft: Java Edition для Windows на Electron и React. Версии Mojang, Vanilla и Fabric, моды и ресурс-паки с Modrinth, RP-сборки, автоподбор Java, 3D-сцена и тёмные темы."
+      content="BritonLauncher 2.1.0 Premium — бесплатный лаунчер Minecraft: Java Edition для Windows на Electron и React. Тема «Чёрное золото», JVM-пресеты, версии Mojang, Vanilla и Fabric, моды и ресурс-паки с Modrinth, RP-сборки, автоподбор Java и 3D-сцена."
     />
     <meta name="author" content="BritonLauncher" />
     <meta name="theme-color" content="#07070b" />
@@ -19,20 +19,20 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:site_name" content="BritonLauncher" />
-    <meta property="og:title" content="BritonLauncher — твой мир, твои правила" />
+    <meta property="og:title" content="BritonLauncher 2.1.0 Premium — твой мир, твои правила" />
     <meta
       property="og:description"
-      content="Minecraft: Java Edition без рутины: версии и Fabric, моды и ресурс-паки с Modrinth, RP-сборки, Java и 3D-скин — в одном лаунчере для Windows."
+      content="Minecraft: Java Edition без рутины: Premium-тема «Чёрное золото» и JVM-пресеты, версии и Fabric, моды и ресурс-паки с Modrinth, RP-сборки, Java и 3D-скин — в одном бесплатном лаунчере для Windows."
     />
     <meta property="og:url" content="https://kostyaprocrom.github.io/BritonLauncher/" />
     <meta property="og:image" content="https://kostyaprocrom.github.io/BritonLauncher/assets/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="BritonLauncher — лаунчер Minecraft: Java Edition" />
+    <meta name="twitter:title" content="BritonLauncher 2.1.0 Premium — лаунчер Minecraft: Java Edition" />
     <meta
       name="twitter:description"
-      content="Версии Mojang, Vanilla и Fabric, моды и ресурс-паки с Modrinth, RP-сборки и 3D-скин. Бесплатно для Windows."
+      content="Premium-издание: тема «Чёрное золото» и JVM-пресеты, версии Mojang, Vanilla и Fabric, моды и ресурс-паки с Modrinth, RP-сборки и 3D-скин. Бесплатно для Windows."
     />
     <meta name="twitter:image" content="https://kostyaprocrom.github.io/BritonLauncher/assets/og.jpg" />
 
@@ -62,7 +62,8 @@
 
         <div class="header-actions">
           <div class="theme-switch" role="group" aria-label="Акцентная тема">
-            <button type="button" class="theme-dot active" data-set-theme="ember" aria-label="Тема «Пламя»" aria-pressed="true" title="Пламя"></button>
+            <button type="button" class="theme-dot active" data-set-theme="premium" aria-label="Тема «Премиум»" aria-pressed="true" title="Премиум"></button>
+            <button type="button" class="theme-dot" data-set-theme="ember" aria-label="Тема «Пламя»" aria-pressed="false" title="Пламя"></button>
             <button type="button" class="theme-dot" data-set-theme="royal" aria-label="Тема «Аметист»" aria-pressed="false" title="Аметист"></button>
             <button type="button" class="theme-dot" data-set-theme="tide" aria-label="Тема «Прилив»" aria-pressed="false" title="Прилив"></button>
             <button type="button" class="theme-dot" data-set-theme="venom" aria-label="Тема «Яд»" aria-pressed="false" title="Яд"></button>
@@ -102,14 +103,14 @@
             <span class="eyebrow-pill"><i class="pulse-dot"></i> Minecraft: Java Edition · Windows 10/11</span>
             <h1>Твой мир.<br /><span class="grad">Твои правила.</span></h1>
             <p class="lead">
-              BritonLauncher сам скачает нужную версию Minecraft, подберёт Java, установит Fabric и моды с Modrinth.
-              Тебе остаётся только играть.
+              BritonLauncher сам скачает нужную версию Minecraft, подберёт Java, установит Fabric, моды и ресурс-паки
+              с Modrinth. Тебе остаётся только играть.
             </p>
             <div class="hero-actions">
               <a
                 class="btn btn-primary btn-lg"
                 data-download
-                href="https://github.com/KostyaProcrom/BritonLauncher/releases/download/v2.0.0/BritonLauncher-Setup-2.0.0.exe"
+                href="https://github.com/KostyaProcrom/BritonLauncher/releases/download/v2.1.0/BritonLauncher-Setup-2.1.0.exe"
                 target="_blank"
                 rel="noopener"
               >
@@ -118,7 +119,7 @@
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
-                <span>Скачать для Windows<small data-release-line>v2.0.0 · 118 МБ</small></span>
+                <span>Скачать для Windows<small data-release-line>v2.1.0 · 118 МБ</small></span>
               </a>
               <a class="btn btn-ghost btn-lg" href="#features">
                 Возможности
@@ -141,6 +142,10 @@
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
                 Windows 10/11 x64
               </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
+                Premium уже включён
+              </li>
             </ul>
           </div>
 
@@ -148,7 +153,7 @@
             <div class="hero-frame">
               <div class="frame-bar">
                 <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="frame-title">BritonLauncher</span>
+                <span class="frame-title">BritonLauncher 2.1.0</span>
                 <span class="frame-status"><i></i> готов к запуску</span>
               </div>
               <img
@@ -181,8 +186,8 @@
               <span class="stat-label">моды и ресурс-паки</span>
             </div>
             <div class="stat">
-              <span class="stat-value">4 темы</span>
-              <span class="stat-label">Пламя · Аметист · Прилив · Яд</span>
+              <span class="stat-value">5 тем</span>
+              <span class="stat-label">Премиум · Пламя · Аметист · Прилив · Яд</span>
             </div>
             <div class="stat">
               <span class="stat-value">MIT</span>
@@ -231,6 +236,24 @@
               </p>
             </article>
 
+            <article class="feature wide" data-reveal>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-1.5-9-4.5 4-3-7-3 7-4.5-4L3 18Z" /><path d="M4 21h16" /></svg>
+              </span>
+              <h3>Premium-редакция — уже внутри</h3>
+              <p>
+                В сборку 2.1.0 включено премиальное издание: тема «Чёрное золото», Premium-бейджи в интерфейсе и три
+                готовых пресета JVM для баланса, производительности или минимума лагов. Без оплат, подписок и
+                регистрации — все возможности открыты сразу.
+              </p>
+              <div class="feature-tags">
+                <span class="tag accent">Чёрное золото</span>
+                <span class="tag">3 JVM-пресета</span>
+                <span class="tag">Премиум-бейджи</span>
+                <span class="tag">Бесплатно</span>
+              </div>
+            </article>
+
             <article class="feature" data-reveal>
               <span class="feature-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3.3 7.3 8.7 4.7 8.7-4.7" /><path d="M12 12v9" /></svg>
@@ -253,7 +276,7 @@
               </p>
             </article>
 
-            <article class="feature" data-reveal>
+            <article class="feature wide" data-reveal>
               <span class="feature-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3" /><path d="M9 20h6" /><path d="M12 4v16" /></svg>
               </span>
@@ -279,13 +302,14 @@
               <span class="feature-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><circle cx="8.5" cy="10" r="1" /><circle cx="12" cy="7.5" r="1" /><circle cx="15.5" cy="10" r="1" /><path d="M12 21c-2 0-3-1.4-3-3 0-1.7 1.3-2.5 3-2.5s3 .8 3 2.5c0 1.6-1 3-3 3Z" /></svg>
               </span>
-              <h3>4 акцентные темы</h3>
+              <h3>5 акцентных тем</h3>
               <p>
-                Пламя, Аметист, Прилив и Яд — меняют не только кнопки, но и настроение всего интерфейса. Попробуйте
-                переключить прямо здесь:
+                Премиальная «Чёрное золото», а также Пламя, Аметист, Прилив и Яд — меняют не только кнопки, но и
+                настроение всего интерфейса. Попробуйте переключить прямо здесь:
               </p>
               <div class="theme-demo" role="group" aria-label="Попробовать тему оформления">
-                <button type="button" class="swatch swatch-ember active" data-set-theme="ember" aria-label="Тема «Пламя»" aria-pressed="true" title="Пламя"></button>
+                <button type="button" class="swatch swatch-premium active" data-set-theme="premium" aria-label="Тема «Премиум»" aria-pressed="true" title="Премиум"></button>
+                <button type="button" class="swatch swatch-ember" data-set-theme="ember" aria-label="Тема «Пламя»" aria-pressed="false" title="Пламя"></button>
                 <button type="button" class="swatch swatch-royal" data-set-theme="royal" aria-label="Тема «Аметист»" aria-pressed="false" title="Аметист"></button>
                 <button type="button" class="swatch swatch-tide" data-set-theme="tide" aria-label="Тема «Прилив»" aria-pressed="false" title="Прилив"></button>
                 <button type="button" class="swatch swatch-venom" data-set-theme="venom" aria-label="Тема «Яд»" aria-pressed="false" title="Яд"></button>
@@ -339,7 +363,7 @@
               </button>
               <button class="shot-tab" type="button" role="tab" id="tab-settings" aria-selected="false" aria-controls="panel-settings" tabindex="-1" data-tab="settings">
                 <span class="shot-tab-num">06</span>
-                <span class="shot-tab-text"><b>Настройки</b><small>Память, Java, папка игры и темы</small></span>
+                <span class="shot-tab-text"><b>Настройки</b><small>Память, JVM-пресеты Premium, Java и 5 тем</small></span>
               </button>
             </div>
 
@@ -383,9 +407,9 @@
                 </figure>
                 <figure class="shot-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" data-shot-panel="settings" hidden>
                   <button type="button" class="shot-open" data-lightbox aria-label="Открыть скриншот «Настройки» в полном размере">
-                    <img src="./assets/shots/settings.webp" width="1400" height="880" alt="Настройки BritonLauncher: память, Java, папка игры и темы" loading="lazy" decoding="async" />
+                    <img src="./assets/shots/settings.webp" width="1400" height="880" alt="Настройки BritonLauncher: Premium-баннер, память, JVM-пресеты, Java, папка игры и пять тем" loading="lazy" decoding="async" />
                   </button>
-                  <figcaption>Память, JVM-аргументы, путь к Java и папке игры, выбор темы и поведение при запуске.</figcaption>
+                  <figcaption>Память, JVM-пресеты Premium, путь к Java и папке игры, выбор одной из пяти тем и поведение при запуске.</figcaption>
                 </figure>
               </div>
             </div>
@@ -409,7 +433,7 @@
                 <div>
                   <h3>BritonLauncher для Windows</h3>
                   <p class="download-meta">
-                    <span data-release-version>v2.0.0</span> · <span data-release-size>118 МБ</span> · Windows 10/11 x64
+                    <span data-release-version>v2.1.0</span> · <span data-release-size>118 МБ</span> · Windows 10/11 x64
                   </p>
                 </div>
               </div>
@@ -418,7 +442,7 @@
                 <a
                   class="btn btn-primary btn-lg"
                   data-download
-                  href="https://github.com/KostyaProcrom/BritonLauncher/releases/download/v2.0.0/BritonLauncher-Setup-2.0.0.exe"
+                  href="https://github.com/KostyaProcrom/BritonLauncher/releases/download/v2.1.0/BritonLauncher-Setup-2.1.0.exe"
                   target="_blank"
                   rel="noopener"
                 >
@@ -448,16 +472,16 @@
                   <span>любая версия Mojang</span>
                 </div>
                 <div class="download-perk">
-                  <b>Моды Modrinth</b>
-                  <span>с обязательными зависимостями</span>
+                  <b>Моды и паки Modrinth</b>
+                  <span>с проверкой совместимости</span>
                 </div>
                 <div class="download-perk">
                   <b>Java Temurin</b>
                   <span>скачается автоматически</span>
                 </div>
                 <div class="download-perk">
-                  <b>4 темы</b>
-                  <span>Пламя · Аметист · Прилив · Яд</span>
+                  <b>5 тем</b>
+                  <span>Премиум и 4 классические</span>
                 </div>
               </div>
 
@@ -465,6 +489,10 @@
                 <span>
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
                   Бесплатно
+                </span>
+                <span>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
+                  Premium включён
                 </span>
                 <span>
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
@@ -533,7 +561,40 @@ npm run dist     <span class="c"># установщик в release/</span></code
                 <span class="faq-plus" aria-hidden="true"></span>
               </summary>
               <div class="faq-body">
-                <p>Да. Лаунчер распространяется бесплатно по лицензии MIT, а его исходный код открыт на GitHub.</p>
+                <p>
+                  Да. Лаунчер распространяется бесплатно по лицензии MIT, а его исходный код открыт на GitHub. Premium-редакция
+                  уже включена в сборку — покупать её отдельно не нужно.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                Что входит в Premium-редакцию?
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  Премиальная тема «Чёрное золото» (включена по умолчанию для новых установок), Premium-бейджи в заголовке,
+                  сайдбаре, на главной и в настройках, а также три готовых пресета JVM-аргументов: «Баланс»,
+                  «Производительность» и «Минимум лагов». Все возможности открыты сразу, без оплат, подписок и внешних
+                  серверов — это издание лаунчера, а не платный тариф.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                Как установить ресурс-паки и RP-сборки?
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  В разделе «Ресурс-паки» можно найти паки в каталоге Modrinth и установить их в общую папку или в
+                  конкретную RP-сборку. В разделе «RP-сборки» импортируются архивы <code>.mrpak</code>,
+                  <code>.mrpack</code> и <code>.zip</code> — каждая сборка получает изолированную папку и может быть
+                  выгружена обратно одним архивом.
+                </p>
               </div>
             </details>
 
@@ -632,8 +693,8 @@ npm run dist     <span class="c"># установщик в release/</span></code
             <span class="brand-word">Briton<span>Launcher</span></span>
           </a>
           <p>
-            Красивый и функциональный лаунчер Minecraft: Java Edition для Windows. Electron 45 · React 19 · TypeScript ·
-            Vite.
+            BritonLauncher 2.1.0 Premium — красивый и функциональный лаунчер Minecraft: Java Edition для Windows.
+            Electron 45 · React 19 · TypeScript · Vite.
           </p>
         </div>
         <div class="footer-cols">

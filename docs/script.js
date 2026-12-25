@@ -3,9 +3,9 @@
 
   var root = document.documentElement;
   var THEME_KEY = 'briton-site-theme';
-  var THEMES = ['ember', 'royal', 'tide', 'venom'];
+  var THEMES = ['premium', 'ember', 'royal', 'tide', 'venom'];
   var RELEASE_API = 'https://api.github.com/repos/KostyaProcrom/BritonLauncher/releases/latest';
-  var FALLBACK_VERSION = 'v2.0.0';
+  var FALLBACK_VERSION = 'v2.1.0';
   var FALLBACK_SIZE = '118 МБ';
 
   root.classList.add('js');
@@ -30,7 +30,7 @@
   }
 
   function applyTheme(theme, persist) {
-    if (THEMES.indexOf(theme) === -1) theme = 'ember';
+    if (THEMES.indexOf(theme) === -1) theme = 'premium';
     root.setAttribute('data-theme', theme);
     if (persist) {
       try {
@@ -43,7 +43,7 @@
   }
 
   // Apply the saved theme before first paint (this script is loaded in <head>).
-  root.setAttribute('data-theme', readStoredTheme() || 'ember');
+  root.setAttribute('data-theme', readStoredTheme() || 'premium');
 
   var closeMobileNav = function () {};
   var closeLightbox = function () {};
@@ -58,7 +58,7 @@
   }
 
   function initThemeButtons() {
-    syncThemeButtons(root.getAttribute('data-theme') || 'ember');
+    syncThemeButtons(root.getAttribute('data-theme') || 'premium');
     var buttons = document.querySelectorAll('[data-set-theme]');
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].addEventListener('click', function () {
@@ -416,7 +416,7 @@
           updateRelease(release);
         })
         .catch(function () {
-          /* Keep the static v2.0.0 fallback baked into the page. */
+          /* Keep the static v2.1.0 fallback baked into the page. */
         })
         .then(function () {
           if (timer) window.clearTimeout(timer);
