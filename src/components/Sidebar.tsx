@@ -1,12 +1,13 @@
-import { House, LayoutGrid, Puzzle, Settings, ChevronRight, Sparkles } from 'lucide-react';
+import { House, Image as ImageIcon, LayoutGrid, Palette, Puzzle, Settings, ChevronRight, Crown, Sparkles } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAppStore, type PageId } from '../store';
 import { SkinFace } from './Avatar';
-import { isElectron } from '../lib/bridge';
 
 const NAV: Array<{ id: PageId; label: string; icon: LucideIcon }> = [
   { id: 'home', label: 'Главная', icon: House },
   { id: 'library', label: 'Библиотека', icon: LayoutGrid },
+  { id: 'builds', label: 'RP-сборки', icon: Palette },
+  { id: 'packs', label: 'Ресурс-паки', icon: ImageIcon },
   { id: 'mods', label: 'Моды', icon: Puzzle },
   { id: 'settings', label: 'Настройки', icon: Settings },
 ];
@@ -20,6 +21,7 @@ export function Sidebar() {
 
   const account = config?.accounts.find((a) => a.id === config.selectedAccountId) ?? config?.accounts[0];
   const installedCount = config?.profiles.filter((p) => p.installed).length ?? 0;
+  const buildsCount = config?.builds.length ?? 0;
 
   return (
     <aside className="sidebar">
@@ -37,6 +39,7 @@ export function Sidebar() {
             </span>
             {label}
             {id === 'library' && installedCount > 0 && <span className="nav-badge">{installedCount}</span>}
+            {id === 'builds' && buildsCount > 0 && <span className="nav-badge">{buildsCount}</span>}
           </button>
         ))}
       </nav>
@@ -70,8 +73,11 @@ export function Sidebar() {
       )}
 
       <div className="sidebar-foot">
-        <span>BritonLauncher v{appInfo?.version || '2.0.0'}</span>
-        <span>{isElectron ? 'Electron' : 'Веб-превью'}</span>
+        <span>BritonLauncher v{appInfo?.version || '2.1.0'}</span>
+        <span className="sidebar-premium">
+          <Crown size={10} />
+          Premium
+        </span>
       </div>
     </aside>
   );

@@ -286,4 +286,8 @@ module.exports = {
   toggleMod,
   removeMod,
   openModsFolder,
+  apiHeaders,
+  modrinthUrl,
+  fetchProject,
+  pickPrimaryFile,
 };

@@ -1,4 +1,4 @@
-import { Minus, Square, Copy, X, TerminalSquare } from 'lucide-react';
+import { Minus, Square, Copy, Crown, X, TerminalSquare } from 'lucide-react';
 import { bridge } from '../lib/bridge';
 import { useAppStore, selectHomeTask } from '../store';
 import { BrandMark } from './Brand';
@@ -71,7 +71,10 @@ export function Titlebar() {
         <BrandMark size={26} />
         <div className="titlebar-brand-text">
           <span className="titlebar-brand-name">BRITON</span>
-          <span className="titlebar-brand-tag">Launcher</span>
+          <span className="titlebar-brand-tag premium">
+            <Crown size={9} />
+            Premium
+          </span>
         </div>
       </div>
 

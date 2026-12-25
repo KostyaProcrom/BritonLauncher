@@ -4,6 +4,7 @@ import {
   CircleAlert,
   Coffee,
   Copy,
+  Crown,
   ExternalLink,
   FolderCog,
   FolderOpen,
@@ -16,6 +17,7 @@ import {
   Save,
   ShieldCheck,
   Sparkles,
+  Zap,
 } from 'lucide-react';
 import { Toggle } from '../components/ui';
 import { bridge, cleanError, isElectron } from '../lib/bridge';
@@ -28,11 +30,33 @@ const RAM_MAX = 16384;
 const RAM_STEP = 512;
 const RAM_PRESETS = [2048, 4096, 6144, 8192, 12288, 16384];
 
-const THEMES: Array<{ id: Accent; name: string; desc: string; from: string; to: string }> = [
+const THEMES: Array<{ id: Accent; name: string; desc: string; from: string; to: string; premium?: boolean }> = [
+  { id: 'premium', name: 'Премиум', desc: 'Чёрное золото — эксклюзивная тема Premium', from: '#f0b44c', to: '#ffe08a', premium: true },
   { id: 'ember', name: 'Пламя', desc: 'Закат и тёплые угли', from: '#ff5d4a', to: '#ffa14a' },
   { id: 'royal', name: 'Аметист', desc: 'Королевский фиолет', from: '#8b7bff', to: '#c77dff' },
   { id: 'tide', name: 'Прилив', desc: 'Ледяной океан', from: '#2bb9ff', to: '#4df0cf' },
   { id: 'venom', name: 'Неон', desc: 'Кислотная свежесть', from: '#5fe36c', to: '#c8f24a' },
+];
+
+const JVM_PRESETS: Array<{ id: string; name: string; desc: string; args: string }> = [
+  {
+    id: 'balanced',
+    name: 'Баланс',
+    desc: 'G1GC · плавные паузы',
+    args: '-XX:+UseG1GC -XX:MaxGCPauseMillis=50',
+  },
+  {
+    id: 'performance',
+    name: 'Производительность',
+    desc: 'G1GC · расширенные флаги',
+    args: '-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1',
+  },
+  {
+    id: 'latency',
+    name: 'Минимум лагов',
+    desc: 'G1GC · короткие паузы',
+    args: '-XX:+UseG1GC -XX:MaxGCPauseMillis=20 -XX:+ParallelRefProcEnabled -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC',
+  },
 ];
 
 const GUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -125,6 +149,12 @@ export function SettingsPage() {
   const saveJvmArgs = async () => {
     await updateSettings({ jvmArgs });
     pushToast('success', 'Аргументы JVM сохранены');
+  };
+
+  const applyJvmPreset = async (preset: (typeof JVM_PRESETS)[number]) => {
+    setJvmArgs(preset.args);
+    await updateSettings({ jvmArgs: preset.args });
+    pushToast('success', `Пресет «${preset.name}» применён`, 'Аргументы JVM сохранены');
   };
 
   // ------------------------------ Java ------------------------------
@@ -242,6 +272,34 @@ export function SettingsPage() {
       </div>
 
       <div className="settings-grid">
+        {/* ============================ Premium ============================ */}
+        <section className="premium-banner span-2">
+          <span className="premium-banner-icon">
+            <Crown size={24} />
+          </span>
+          <div className="premium-banner-text">
+            <div className="premium-banner-eyebrow">BritonLauncher Premium</div>
+            <h2 className="premium-banner-title">Премиум-версия активирована</h2>
+            <p className="premium-banner-sub">
+              Эксклюзивная тема «Чёрное золото», премиум-пресеты JVM и все возможности лаунчера — RP-сборки,
+              ресурс-паки, моды и запуск Minecraft без ограничений.
+            </p>
+          </div>
+          <div className="premium-banner-side">
+            {settings.accent === 'premium' ? (
+              <span className="premium-active-pill">
+                <Check size={12} strokeWidth={3} />
+                Тема Premium активна
+              </span>
+            ) : (
+              <button className="btn btn-primary btn-sm" onClick={() => void updateSettings({ accent: 'premium' })}>
+                <Crown size={13} />
+                Включить тему Premium
+              </button>
+            )}
+          </div>
+        </section>
+
         {/* ============================ Performance ============================ */}
         <section className="settings-card">
           <div className="settings-card-head">
@@ -326,6 +384,39 @@ export function SettingsPage() {
                 )}
               </div>
             </div>
+
+            <div className="jvm-presets">
+              <div className="jvm-presets-head">
+                <Crown size={13} />
+                <span>Премиум-пресеты JVM</span>
+                <span className="premium-mini-tag">Premium</span>
+              </div>
+              <div className="jvm-preset-grid">
+                {JVM_PRESETS.map((preset) => {
+                  const active = jvmArgs.trim() === preset.args;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`jvm-preset ${active ? 'active' : ''}`}
+                      onClick={() => void applyJvmPreset(preset)}
+                      title={preset.args}
+                      aria-pressed={active}
+                    >
+                      <span className="jvm-preset-top">
+                        <Zap size={12} />
+                        <b>{preset.name}</b>
+                        {active && <Check size={12} strokeWidth={3} className="jvm-preset-check" />}
+                      </span>
+                      <small>{preset.desc}</small>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="field-hint">
+                Пресеты подставляют проверенные флаги G1GC и сразу сохраняются — их можно отредактировать вручную.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -347,14 +438,22 @@ export function SettingsPage() {
                 return (
                   <button
                     key={theme.id}
-                    className={`theme-swatch ${active ? 'active' : ''}`}
+                    className={`theme-swatch ${theme.premium ? 'premium' : ''} ${active ? 'active' : ''}`}
                     onClick={() => void updateSettings({ accent: theme.id })}
                     style={{ ['--sw-from' as string]: theme.from, ['--sw-to' as string]: theme.to }}
                     aria-pressed={active}
                   >
                     <span className="theme-orb" />
                     <span className="theme-info">
-                      <span className="theme-name">{theme.name}</span>
+                      <span className="theme-name">
+                        {theme.name}
+                        {theme.premium && (
+                          <span className="theme-premium-tag">
+                            <Crown size={9} />
+                            Premium
+                          </span>
+                        )}
+                      </span>
                       <span className="theme-desc">{theme.desc}</span>
                     </span>
                     {active && (
@@ -546,6 +645,12 @@ export function SettingsPage() {
                   {paths?.versionsDir || '—'}
                 </span>
               </div>
+              <div className="mini-path">
+                <span>Ресурс-паки</span>
+                <span className="mono" title={paths?.resourcepacksDir}>
+                  {paths?.resourcepacksDir || '—'}
+                </span>
+              </div>
             </div>
           </div>
         </section>
@@ -622,14 +727,21 @@ export function SettingsPage() {
             </span>
             <div className="settings-card-head-text">
               <h2 className="settings-title">О программе</h2>
-              <p className="settings-sub">BritonLauncher — быстрый и красивый лаунчер Minecraft: Java Edition</p>
+              <p className="settings-sub">BritonLauncher Premium — быстрый и красивый лаунчер Minecraft: Java Edition</p>
             </div>
-            <span className="chip chip-accent" style={{ marginLeft: 'auto' }}>
-              v{appInfo?.version || '2.0.0'}
+            <span className="chip chip-premium" style={{ marginLeft: 'auto' }}>
+              <Crown size={11} />
+              Premium · v{appInfo?.version || '2.1.0'}
             </span>
           </div>
           <div className="settings-body">
             <div className="about-grid">
+              <div className="about-item">
+                <span className="about-label">Редакция</span>
+                <span className="about-value">
+                  Premium — все возможности открыты: тема «Чёрное золото», JVM-пресеты, RP-сборки и ресурс-паки
+                </span>
+              </div>
               <div className="about-item">
                 <span className="about-label">Сборка</span>
                 <span className="about-value">

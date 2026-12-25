@@ -8,6 +8,7 @@ import {
   Compass,
   Download,
   Layers,
+  Palette,
   Pencil,
   Play,
   Puzzle,
@@ -171,6 +172,11 @@ export function LibraryPage() {
 
   if (!config) return null;
 
+  const deleteBuild =
+    deleteTarget && deleteTarget.buildId
+      ? config.builds.find((b) => b.id === deleteTarget.buildId || b.profileId === deleteTarget.id) ?? null
+      : null;
+
   return (
     <div className="page">
       <div className="page-head">
@@ -220,11 +226,26 @@ export function LibraryPage() {
               const active = profile.id === config.selectedProfileId;
               const running = launch.status === 'running' && launch.profileId === profile.id;
               const isBusy = busyId === profile.id && launch.status === 'preparing';
+              const build = profile.buildId
+                ? config.builds.find((b) => b.id === profile.buildId || b.profileId === profile.id)
+                : undefined;
               return (
                 <article key={profile.id} className={`profile-card ${active ? 'active' : ''}`}>
                   <div className="profile-card-top">
-                    <span className={`profile-icon ${profile.loader === 'vanilla' ? 'vanilla' : ''}`}>
-                      {profile.loader === 'fabric' ? <Puzzle size={20} /> : <Layers size={20} />}
+                    <span
+                      className={`profile-icon ${build ? 'build' : profile.loader === 'vanilla' ? 'vanilla' : ''}`}
+                    >
+                      {build ? (
+                        build.kind === 'rp' ? (
+                          <Palette size={20} />
+                        ) : (
+                          <Puzzle size={20} />
+                        )
+                      ) : profile.loader === 'fabric' ? (
+                        <Puzzle size={20} />
+                      ) : (
+                        <Layers size={20} />
+                      )}
                     </span>
                     <div className="profile-card-title">
                       <div className="profile-name" title={profile.name}>
@@ -242,6 +263,12 @@ export function LibraryPage() {
                     <span className={`chip ${profile.loader === 'fabric' ? 'chip-purple' : 'chip-success'}`}>
                       {profile.loader === 'fabric' ? `Fabric ${profile.loaderVersion || ''}`.trim() : 'Vanilla'}
                     </span>
+                    {build && (
+                      <span className="chip chip-build">
+                        <Palette size={11} />
+                        {build.kind === 'rp' ? 'RP-сборка' : 'Модпак'} · .{build.format}
+                      </span>
+                    )}
                     <span className="chip">
                       <Clock size={11} />
                       {profile.lastPlayed ? formatRelative(profile.lastPlayed) : 'Ещё не запускалась'}
@@ -491,8 +518,17 @@ export function LibraryPage() {
             </span>
             <div>
               <p className="confirm-text">
-                Сборка <b>«{deleteTarget.name}»</b> будет убрана из BritonLauncher. Аккаунты, настройки и моды это не
-                затронет.
+                {deleteBuild ? (
+                  <>
+                    RP-сборка <b>«{deleteTarget.name}»</b> будет убрана из BritonLauncher вместе со связанным профилем
+                    запуска. Аккаунты, настройки и другие сборки это не затронет.
+                  </>
+                ) : (
+                  <>
+                    Сборка <b>«{deleteTarget.name}»</b> будет убрана из BritonLauncher. Аккаунты, настройки и моды это
+                    не затронет.
+                  </>
+                )}
               </p>
               <label className="confirm-check">
                 <input
@@ -501,11 +537,13 @@ export function LibraryPage() {
                   onChange={(event) => setDeleteFiles(event.target.checked)}
                 />
                 <span>
-                  Также удалить файлы версии с диска
+                  {deleteBuild ? 'Также удалить папку сборки с диска' : 'Также удалить файлы версии с диска'}
                   <span className="muted" style={{ display: 'block', fontSize: 11.5, marginTop: 2 }}>
-                    {deleteTarget.loader === 'vanilla'
-                      ? 'Если от неё зависят Fabric-сборки, файлы сохранятся'
-                      : 'Папка versions\\' + deleteTarget.versionId + ' и распакованные библиотеки'}
+                    {deleteBuild
+                      ? `Папка builds\\${deleteBuild.id} с ресурс-паками, шейдерами, конфигами и модами`
+                      : deleteTarget.loader === 'vanilla'
+                        ? 'Если от неё зависят Fabric-сборки, файлы сохранятся'
+                        : 'Папка versions\\' + deleteTarget.versionId + ' и распакованные библиотеки'}
                   </span>
                 </span>
               </label>

@@ -8,8 +8,8 @@ const { bus } = require('./bus.cjs');
 const { randomId, offlineUuid, clamp } = require('./util.cjs');
 
 const DEFAULT_RAM = 4096;
-const DEFAULT_ACCENT = 'ember';
-const ACCENTS = ['ember', 'royal', 'tide', 'venom'];
+const DEFAULT_ACCENT = 'premium';
+const ACCENTS = ['premium', 'ember', 'royal', 'tide', 'venom'];
 
 let config = null;
 let configPath = '';
@@ -24,6 +24,7 @@ function createDefaultConfig() {
     selectedAccountId: 'acc_briton',
     profiles: [],
     selectedProfileId: '',
+    builds: [],
     settings: {
       ramMb: DEFAULT_RAM,
       javaPath: '',
@@ -34,6 +35,7 @@ function createDefaultConfig() {
     },
     microsoftClientId: '',
     modMeta: {},
+    resourcePackMeta: {},
   };
 }
 
@@ -79,6 +81,28 @@ function sanitizeConfig(raw) {
           versionId: String(p.versionId),
           createdAt: Number(p.createdAt) || Date.now(),
           lastPlayed: Number(p.lastPlayed) || 0,
+          buildId: typeof p.buildId === 'string' ? p.buildId : '',
+        }))
+    : [];
+
+  out.builds = Array.isArray(cfg.builds)
+    ? cfg.builds
+        .filter((b) => b && typeof b === 'object' && typeof b.id === 'string' && b.id.trim())
+        .map((b) => ({
+          id: b.id.trim(),
+          name: String(b.name || 'Сборка').trim().slice(0, 80) || 'Сборка',
+          kind: b.kind === 'modpack' ? 'modpack' : 'rp',
+          format: ['mrpak', 'mrpack', 'zip'].includes(b.format) ? b.format : 'zip',
+          sourceName: typeof b.sourceName === 'string' ? b.sourceName : '',
+          version: typeof b.version === 'string' ? b.version.trim().slice(0, 60) : '',
+          description: typeof b.description === 'string' ? b.description.slice(0, 2000) : '',
+          author: typeof b.author === 'string' ? b.author.trim().slice(0, 80) : '',
+          mcVersion: typeof b.mcVersion === 'string' ? b.mcVersion.trim() : '',
+          loader: b.loader === 'fabric' ? 'fabric' : 'vanilla',
+          loaderVersion: typeof b.loaderVersion === 'string' ? b.loaderVersion.trim() : '',
+          profileId: typeof b.profileId === 'string' ? b.profileId : '',
+          createdAt: Number(b.createdAt) || Date.now(),
+          updatedAt: Number(b.updatedAt) || Number(b.createdAt) || Date.now(),
         }))
     : [];
 
@@ -94,6 +118,10 @@ function sanitizeConfig(raw) {
 
   out.microsoftClientId = typeof cfg.microsoftClientId === 'string' ? cfg.microsoftClientId.trim() : '';
   out.modMeta = cfg.modMeta && typeof cfg.modMeta === 'object' ? cfg.modMeta : {};
+  out.resourcePackMeta =
+    cfg.resourcePackMeta && typeof cfg.resourcePackMeta === 'object' && !Array.isArray(cfg.resourcePackMeta)
+      ? cfg.resourcePackMeta
+      : {};
   return out;
 }
 
@@ -117,6 +145,8 @@ function getPaths(cfg = getConfig()) {
     librariesDir: path.join(gameDir, 'libraries'),
     assetsDir: path.join(gameDir, 'assets'),
     modsDir: path.join(gameDir, 'mods'),
+    resourcepacksDir: path.join(gameDir, 'resourcepacks'),
+    buildsDir: path.join(gameDir, 'builds'),
     configFile: configPath,
     runtimesDir: path.join(app.getPath('userData'), 'runtimes'),
     logsDir: path.join(app.getPath('userData'), 'logs'),
@@ -157,9 +187,11 @@ function getPublicConfig() {
     selectedAccountId: cfg.selectedAccountId,
     profiles: profilesWithInstalled(cfg),
     selectedProfileId: cfg.selectedProfileId,
+    builds: cfg.builds.map((b) => ({ ...b })),
     settings: { ...cfg.settings },
     microsoftClientId: cfg.microsoftClientId,
     modMeta: { ...cfg.modMeta },
+    resourcePackMeta: { ...cfg.resourcePackMeta },
   };
 }
 

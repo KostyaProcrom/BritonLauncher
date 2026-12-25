@@ -7,10 +7,12 @@ import {
   ChevronDown,
   Clock,
   Coffee,
+  Crown,
   Download,
   FolderOpen,
   LayoutGrid,
   MemoryStick,
+  Palette,
   Play,
   Plus,
   Puzzle,
@@ -57,6 +59,7 @@ export function HomePage() {
   const manifest = useAppStore((s) => s.manifest);
   const javaList = useAppStore((s) => s.javaList);
   const paths = useAppStore((s) => s.paths);
+  const appInfo = useAppStore((s) => s.appInfo);
   const setPage = useAppStore((s) => s.setPage);
   const applyConfig = useAppStore((s) => s.applyConfig);
   const setLogDrawerOpen = useAppStore((s) => s.setLogDrawerOpen);
@@ -69,11 +72,15 @@ export function HomePage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const profiles = config?.profiles ?? [];
+  const builds = config?.builds ?? [];
+  const linkedBuild = (profile: Profile) =>
+    builds.find((b) => b.id === profile.buildId || b.profileId === profile.id);
   const selectedProfile =
     profiles.find((p) => p.id === config?.selectedProfileId) ??
     profiles.find((p) => p.installed) ??
     profiles[0] ??
     null;
+  const selectedBuild = selectedProfile ? linkedBuild(selectedProfile) : undefined;
   const account = config?.accounts.find((a) => a.id === config?.selectedAccountId) ?? config?.accounts[0];
   const installedCount = profiles.filter((p) => p.installed).length;
 
@@ -159,6 +166,7 @@ export function HomePage() {
   if (!config) return null;
 
   const elapsed = formatClock(now - (launch.startedAt ?? now));
+  const isPremium = appInfo?.edition === 'premium';
   const progressTitle =
     task?.kind === 'java' ? 'Подготовка Java' : task?.kind === 'install' ? 'Установка сборки' : 'Подготовка к запуску';
   const errorText = launch.status === 'error' ? launch.error : null;
@@ -184,16 +192,24 @@ export function HomePage() {
 
         <section className="home-hero">
           <div className="home-left">
-            <div className="hero-pill">
-              <Sparkles size={13} />
-              Minecraft Java Edition
-              <span className="sep">·</span>
-              {latestRelease ? (
-                <>
-                  релиз <b>{latestRelease}</b>
-                </>
-              ) : (
-                'каталог версий'
+            <div className="hero-badges">
+              <div className="hero-pill">
+                <Sparkles size={13} />
+                Minecraft Java Edition
+                <span className="sep">·</span>
+                {latestRelease ? (
+                  <>
+                    релиз <b>{latestRelease}</b>
+                  </>
+                ) : (
+                  'каталог версий'
+                )}
+              </div>
+              {isPremium && (
+                <span className="premium-pill">
+                  <Crown size={12} />
+                  Premium
+                </span>
               )}
             </div>
 
@@ -215,16 +231,30 @@ export function HomePage() {
                   <div className="profile-menu-label">Выберите сборку</div>
                   {profiles.map((p) => {
                     const active = selectedProfile?.id === p.id;
+                    const build = linkedBuild(p);
                     return (
                       <button key={p.id} className="profile-option" role="menuitem" onClick={() => void selectProfile(p)}>
-                        <span className={`profile-option-icon ${p.loader === 'vanilla' ? 'vanilla' : ''}`}>
-                          {p.loader === 'fabric' ? <Puzzle size={17} /> : <LayoutGrid size={17} />}
+                        <span
+                          className={`profile-option-icon ${build ? 'build' : p.loader === 'vanilla' ? 'vanilla' : ''}`}
+                        >
+                          {build ? (
+                            build.kind === 'rp' ? (
+                              <Palette size={17} />
+                            ) : (
+                              <Puzzle size={17} />
+                            )
+                          ) : p.loader === 'fabric' ? (
+                            <Puzzle size={17} />
+                          ) : (
+                            <LayoutGrid size={17} />
+                          )}
                         </span>
                         <span className="profile-option-info">
                           <span className="profile-option-name">{p.name}</span>
                           <span className="profile-option-sub">
                             {loaderName(p.loader)}
                             {p.loader === 'fabric' && p.loaderVersion ? ` ${p.loaderVersion}` : ''} · MC {p.mcVersion}
+                            {build ? ` · ${build.kind === 'rp' ? 'RP-сборка' : 'Модпак'}` : ''}
                             {p.installed ? '' : ' · не установлена'}
                           </span>
                         </span>
@@ -330,6 +360,12 @@ export function HomePage() {
                               : ''}
                           </span>
                           <span className="chip">Minecraft {selectedProfile.mcVersion}</span>
+                          {selectedBuild && (
+                            <span className="chip chip-build">
+                              <Palette size={11} />
+                              {selectedBuild.kind === 'rp' ? 'RP-сборка' : 'Модпак'} · .{selectedBuild.format}
+                            </span>
+                          )}
                           {!selectedProfile.installed && <span className="chip chip-warn">Будет установлена</span>}
                         </>
                       ) : (
@@ -462,6 +498,20 @@ export function HomePage() {
                 {installedCount > 0
                   ? `${installedCount} ${plural(installedCount, 'сборка', 'сборки', 'сборок')} установлено`
                   : 'Minecraft, Fabric и другие версии'}
+              </span>
+            </span>
+            <ArrowUpRight size={17} />
+          </button>
+          <button className="quick-tile" onClick={() => setPage('builds')}>
+            <span className="icon-badge">
+              <Palette size={19} />
+            </span>
+            <span className="quick-tile-info">
+              <span className="quick-tile-title">RP-сборки</span>
+              <span className="quick-tile-sub">
+                {builds.length > 0
+                  ? `${builds.length} ${plural(builds.length, 'сборка', 'сборки', 'сборок')} · .mrpak, .mrpack, .zip`
+                  : 'Ресурс-паки, шейдеры и .mrpak'}
               </span>
             </span>
             <ArrowUpRight size={17} />

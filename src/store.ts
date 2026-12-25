@@ -15,7 +15,7 @@ import type {
   VersionManifest,
 } from './types';
 
-export type PageId = 'home' | 'library' | 'mods' | 'settings';
+export type PageId = 'home' | 'library' | 'builds' | 'packs' | 'mods' | 'settings';
 
 interface AppStore {
   ready: boolean;
@@ -254,7 +254,14 @@ export function selectHomeTask(state: AppStore): TaskProgress | null {
       const order = { java: 3, install: 2, launch: 1 } as Record<string, number>;
       return (order[b.kind] || 0) - (order[a.kind] || 0);
     });
-  if (progress && !progress.done) return progress;
+  if (
+    progress &&
+    !progress.done &&
+    progress.kind !== 'builds' &&
+    progress.kind !== 'mods' &&
+    progress.kind !== 'resourcepacks'
+  )
+    return progress;
   if (launch.status === 'preparing') {
     if (active.length > 0) return active[0];
   }

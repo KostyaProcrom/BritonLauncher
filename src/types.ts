@@ -1,4 +1,4 @@
-export type Accent = 'ember' | 'royal' | 'tide' | 'venom';
+export type Accent = 'premium' | 'ember' | 'royal' | 'tide' | 'venom';
 export type LoaderType = 'vanilla' | 'fabric';
 export type VersionType = 'release' | 'snapshot' | 'old_beta' | 'old_alpha' | string;
 
@@ -20,6 +20,85 @@ export interface Profile {
   createdAt: number;
   lastPlayed: number;
   installed: boolean;
+  buildId?: string;
+}
+
+export type BuildKind = 'rp' | 'modpack';
+export type BuildFormat = 'mrpak' | 'mrpack' | 'zip';
+
+export interface BuildRecord {
+  id: string;
+  name: string;
+  kind: BuildKind;
+  format: BuildFormat;
+  sourceName: string;
+  version: string;
+  description: string;
+  author: string;
+  mcVersion: string;
+  loader: LoaderType;
+  loaderVersion: string;
+  profileId: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface BuildFile {
+  filename: string;
+  enabled: boolean;
+  size: number;
+}
+
+export interface BuildPacks {
+  resourcepacks: BuildFile[];
+  shaderpacks: BuildFile[];
+  mods: BuildFile[];
+  configs: BuildFile[];
+}
+
+export interface BuildInfo extends BuildRecord {
+  gameDir: string;
+  exists: boolean;
+  installed: boolean;
+  sizeBytes: number;
+  hasOptions: boolean;
+  packs: BuildPacks;
+}
+
+export interface BuildImportOptions {
+  name?: string;
+  mcVersion?: string;
+  loader?: LoaderType;
+  loaderVersion?: string;
+  kind?: BuildKind;
+}
+
+export interface BuildImportResponse {
+  build: BuildInfo;
+  profile: Profile;
+  config: AppConfig;
+  warnings: string[];
+}
+
+export interface BuildUpdatePatch {
+  name?: string;
+  description?: string;
+  author?: string;
+  version?: string;
+  kind?: BuildKind;
+  mcVersion?: string;
+  loader?: LoaderType;
+  loaderVersion?: string;
+}
+
+export type BuildExportResponse =
+  | { canceled: true }
+  | { canceled: false; path: string; bytes: number; format: 'mrpak' | 'zip' };
+
+export interface BuildRemoveResponse {
+  config: AppConfig;
+  removedFiles: boolean;
+  buildId: string;
 }
 
 export interface Settings {
@@ -40,14 +119,67 @@ export interface ModMeta {
   installedAt: number;
 }
 
+export type ResourcePackScope = 'build' | 'shared';
+
+export interface ResourcePackTarget {
+  scope: ResourcePackScope;
+  buildId?: string;
+}
+
+export interface ResourcePackSearchParams {
+  query?: string;
+  mcVersion?: string;
+  category?: string;
+  sort?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface InstalledResourcePack {
+  filename: string;
+  enabled: boolean;
+  size: number;
+  mtimeMs: number;
+  isDirectory: boolean;
+  title: string;
+  projectId: string;
+  slug: string;
+  iconUrl: string;
+  versionNumber: string;
+}
+
+export interface ResourcePackInstallResponse {
+  installed: {
+    projectId: string;
+    slug: string;
+    title: string;
+    iconUrl: string;
+    versionNumber: string;
+    filename: string;
+    enabled: boolean;
+    scope: ResourcePackScope;
+    buildId: string;
+    buildName: string;
+  };
+  warnings: string[];
+  config: AppConfig;
+}
+
+export interface ResourcePackRemoveResponse {
+  items: InstalledResourcePack[];
+  config: AppConfig;
+}
+
 export interface AppConfig {
   accounts: Account[];
   selectedAccountId: string;
   profiles: Profile[];
   selectedProfileId: string;
+  builds: BuildRecord[];
   settings: Settings;
   microsoftClientId: string;
   modMeta: Record<string, ModMeta>;
+  resourcePackMeta: Record<string, ModMeta>;
 }
 
 export interface VersionSummary {
@@ -89,7 +221,7 @@ export interface LaunchState {
   stopped?: boolean;
 }
 
-export type TaskKind = 'install' | 'launch' | 'mods' | 'java';
+export type TaskKind = 'install' | 'launch' | 'mods' | 'resourcepacks' | 'java' | 'builds';
 
 export interface TaskProgress {
   taskId: string;
@@ -106,7 +238,12 @@ export interface TaskProgress {
   loaderVersion?: string;
   label?: string;
   projectId?: string;
-  result?: InstallResult;
+  fileName?: string;
+  format?: string;
+  buildId?: string;
+  buildName?: string;
+  targetScope?: string;
+  result?: InstallResult & { buildId?: string; buildName?: string };
   installed?: InstalledMod[];
   pid?: number;
   javaPath?: string;
@@ -141,6 +278,8 @@ export interface Paths {
   librariesDir: string;
   assetsDir: string;
   modsDir: string;
+  resourcepacksDir: string;
+  buildsDir: string;
   configFile: string;
   runtimesDir: string;
   logsDir: string;
@@ -151,6 +290,7 @@ export interface AppInfo {
   platform: string;
   arch: string;
   isPackaged: boolean;
+  edition: 'premium' | 'standard';
 }
 
 export interface Bootstrap {
@@ -291,6 +431,15 @@ export interface BritonBridge {
     rename(id: string, name: string): Promise<AppConfig>;
     delete(id: string, deleteFiles: boolean): Promise<ProfileDeleteResponse>;
   };
+  builds: {
+    list(): Promise<BuildInfo[]>;
+    import(filePath: string, options?: BuildImportOptions): Promise<BuildImportResponse>;
+    export(buildId: string, format: 'mrpak' | 'zip'): Promise<BuildExportResponse>;
+    toggle(buildId: string, category: keyof BuildPacks, filename: string, enabled: boolean): Promise<BuildInfo>;
+    update(buildId: string, patch: BuildUpdatePatch): Promise<{ build: BuildInfo; config: AppConfig }>;
+    remove(buildId: string): Promise<BuildRemoveResponse>;
+    openFolder(buildId: string): Promise<{ ok: boolean; path: string }>;
+  };
   launch: {
     play(profileId: string): Promise<{ pid: number; profileId: string }>;
     stop(): Promise<{ ok: boolean }>;
@@ -303,6 +452,18 @@ export interface BritonBridge {
     toggle(filename: string, enabled: boolean): Promise<InstalledMod[]>;
     remove(filename: string): Promise<InstalledMod[]>;
     openFolder(): Promise<{ ok: boolean; path: string }>;
+  };
+  resourcepacks: {
+    search(params: ResourcePackSearchParams): Promise<ModSearchResponse>;
+    install(params: {
+      projectId: string;
+      mcVersion: string;
+      target: ResourcePackTarget;
+    }): Promise<ResourcePackInstallResponse>;
+    list(target: ResourcePackTarget): Promise<InstalledResourcePack[]>;
+    toggle(target: ResourcePackTarget, filename: string, enabled: boolean): Promise<InstalledResourcePack[]>;
+    remove(target: ResourcePackTarget, filename: string): Promise<ResourcePackRemoveResponse>;
+    openFolder(target: ResourcePackTarget): Promise<{ ok: boolean; path: string }>;
   };
   skins: {
     fetch(nickname: string): Promise<SkinResponse>;

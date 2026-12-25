@@ -326,6 +326,12 @@ async function playProfile(profileInput) {
           if (existing) {
             existing.versionId = profile.versionId;
             existing.loaderVersion = profile.loaderVersion;
+            const linked = existing.buildId ? c.builds.find((b) => b.id === existing.buildId) : null;
+            if (linked) {
+              linked.loaderVersion = profile.loaderVersion;
+              linked.mcVersion = profile.mcVersion || linked.mcVersion;
+              linked.updatedAt = Date.now();
+            }
           }
         }).catch(() => {});
       }
@@ -335,11 +341,14 @@ async function playProfile(profileInput) {
     // Re-read paths/config in case the config mutated.
     const freshCfg = getConfig();
     paths = getPaths(freshCfg);
-    const cwd = paths.gameDir;
+    const gameDir = paths.gameDir;
+    const linkedBuild = profile.buildId ? freshCfg.builds.find((b) => b.id === profile.buildId) : null;
+    const cwd = linkedBuild ? path.join(paths.buildsDir, linkedBuild.id) : gameDir;
+    await fsp.mkdir(gameDir, { recursive: true });
     await fsp.mkdir(cwd, { recursive: true });
 
     task.update('Чтение параметров версии…', 57, 'prepare');
-    const version = await resolveLocalVersion(profile.versionId, cwd);
+    const version = await resolveLocalVersion(profile.versionId, gameDir);
     if (!version.mainClass) throw new Error('В описании версии отсутствует главный класс (mainClass)');
 
     task.update('Проверка Java…', 60, 'java');
@@ -360,7 +369,7 @@ async function playProfile(profileInput) {
       }
     }
 
-    const nativesDir = path.join(cwd, 'natives', profile.versionId);
+    const nativesDir = path.join(gameDir, 'natives', profile.versionId);
     task.update('Распаковка нативных библиотек…', 70, 'natives');
     await fsp.rm(nativesDir, { recursive: true, force: true }).catch(() => {});
     fs.mkdirSync(nativesDir, { recursive: true });
@@ -446,7 +455,10 @@ async function playProfile(profileInput) {
     const finalArgs = [...baseJvm, ...versionJvm, version.mainClass, ...gameArgs];
 
     task.update('Запуск Minecraft…', 92, 'spawn');
-    emitLog(`[BritonLauncher] Запуск ${profile.name} (${profile.versionId}) · Java ${java.major} (${java.vendor})`, 'launcher');
+    emitLog(
+      `[BritonLauncher] Запуск ${profile.name} (${profile.versionId})${linkedBuild ? ` · RP-сборка «${linkedBuild.name}»` : ''} · Java ${java.major} (${java.vendor})`,
+      'launcher',
+    );
     emitLog(`[BritonLauncher] Java: ${java.path}`, 'launcher');
     emitLog(`[BritonLauncher] RAM: ${ramMb} МБ · Директория: ${cwd}`, 'launcher');
 

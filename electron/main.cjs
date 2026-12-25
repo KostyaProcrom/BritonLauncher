@@ -19,12 +19,14 @@ const installer = require('./lib/installer.cjs');
 const auth = require('./lib/auth.cjs');
 const launcher = require('./lib/launcher.cjs');
 const modrinth = require('./lib/modrinth.cjs');
+const builds = require('./lib/builds.cjs');
+const resourcepacks = require('./lib/resourcepacks.cjs');
 const { fetchWithTimeout } = require('./lib/network.cjs');
-const { randomId } = require('./lib/util.cjs');
+const { randomId, safeFileName } = require('./lib/util.cjs');
 
 // package.json is the source of truth: when Electron is started with a custom
 // entry script (dev/test harnesses) app.getVersion() reports Electron's version.
-let APP_VERSION = app.getVersion() || '2.0.0';
+let APP_VERSION = app.getVersion() || '2.1.0';
 try {
   const pkg = require(path.join(__dirname, '..', 'package.json'));
   if (pkg && pkg.version) APP_VERSION = pkg.version;
@@ -138,19 +140,36 @@ async function deleteProfile(id, deleteFiles) {
   const cfg = store.getConfig();
   const target = cfg.profiles.find((p) => p.id === id);
   if (!target) throw new Error('Сборка не найдена');
-  if (launcher.getLaunchState().status === 'running' && launcher.getLaunchState().profileId === id) {
+  const launchState = launcher.getLaunchState();
+  if (
+    (launchState.status === 'running' || launchState.status === 'preparing') &&
+    launchState.profileId === id
+  ) {
     throw new Error('Нельзя удалить сборку, которая сейчас запущена');
   }
   const paths = store.getPaths(cfg);
   const remaining = cfg.profiles.filter((p) => p.id !== id);
   const fabricDependsOnBase = remaining.some((p) => p.loader === 'fabric' && p.mcVersion === target.mcVersion && p.versionId !== target.versionId);
   const otherUsesVersion = remaining.some((p) => p.versionId === target.versionId);
+  const linkedBuild = cfg.builds.find((b) => b.id === target.buildId || b.profileId === id) || null;
+  const otherUsesBuild = linkedBuild
+    ? remaining.some((p) => p.buildId === linkedBuild.id || p.id === linkedBuild.profileId)
+    : false;
 
   await store.mutate((c) => {
     c.profiles = c.profiles.filter((p) => p.id !== id);
+    if (linkedBuild) {
+      const alt = c.profiles.find((p) => p.buildId === linkedBuild.id || p.id === linkedBuild.profileId);
+      if (alt) {
+        const build = c.builds.find((b) => b.id === linkedBuild.id);
+        if (build) build.profileId = alt.id;
+      } else {
+        c.builds = c.builds.filter((b) => b.id !== linkedBuild.id);
+      }
+    }
     if (c.selectedProfileId === id) {
       const installed = store.installedVersionIds(store.resolveGameDir(c));
-      const next = c.profiles.find((p) => installed.has(p.versionId));
+      const next = c.profiles.find((p) => installed.has(p.versionId)) || c.profiles[0];
       c.selectedProfileId = next ? next.id : '';
     }
     for (const [key, meta] of Object.entries(c.modMeta || {})) {
@@ -159,13 +178,21 @@ async function deleteProfile(id, deleteFiles) {
   });
 
   let filesDeleted = false;
+  if (deleteFiles && linkedBuild && !otherUsesBuild) {
+    try {
+      await fsp.rm(builds.buildDirPath(linkedBuild.id, cfg), { recursive: true, force: true });
+      filesDeleted = true;
+    } catch {
+      /* keep previous value */
+    }
+  }
   if (deleteFiles && !otherUsesVersion && !(target.loader === 'vanilla' && fabricDependsOnBase)) {
     try {
       await fsp.rm(path.join(paths.versionsDir, target.versionId), { recursive: true, force: true });
       await fsp.rm(path.join(paths.gameDir, 'natives', target.versionId), { recursive: true, force: true });
       filesDeleted = true;
     } catch {
-      filesDeleted = false;
+      /* keep previous value */
     }
   }
   return { config: store.getPublicConfig(), filesDeleted };
@@ -221,6 +248,7 @@ function registerIpc() {
         platform: process.platform,
         arch: process.arch,
         isPackaged: app.isPackaged,
+        edition: 'premium',
       },
     };
   });
@@ -309,11 +337,88 @@ function registerIpc() {
       const profile = cfg.profiles.find((p) => p.id === id);
       if (!profile) throw new Error('Сборка не найдена');
       profile.name = trimmed;
+      const linked = profile.buildId ? cfg.builds.find((b) => b.id === profile.buildId || b.profileId === id) : null;
+      if (linked) {
+        linked.name = trimmed;
+        linked.updatedAt = Date.now();
+      }
     });
     return store.getPublicConfig();
   });
 
   handle('profiles:delete', (id, deleteFiles = false) => deleteProfile(id, Boolean(deleteFiles)));
+
+  // RP builds & archives (.mrpak / .mrpack / .zip).
+  handle('builds:list', () => builds.listBuilds());
+  handle('builds:import', (filePath, options) => builds.importBuild(filePath, options && typeof options === 'object' ? options : {}));
+  handle('builds:export', async (buildId, formatArg) => {
+    const cfg = store.getConfig();
+    const record = cfg.builds.find((b) => b.id === buildId);
+    if (!record) throw new Error('Сборка не найдена');
+    const format = formatArg === 'zip' ? 'zip' : 'mrpak';
+    const baseName = safeFileName(
+      `${record.name}${record.version ? ` ${record.version}` : ''}`.trim() || 'build',
+      'build',
+    );
+    let defaultDir = app.getPath('downloads');
+    try {
+      if (!fs.existsSync(defaultDir)) defaultDir = app.getPath('documents');
+    } catch {
+      /* ignore */
+    }
+    const result = await dialog.showSaveDialog(mainWindow, {
+      title: format === 'mrpak' ? 'Экспорт сборки BritonLauncher (.mrpak)' : 'Экспорт сборки в ZIP',
+      defaultPath: path.join(defaultDir, `${baseName}.${format}`),
+      filters:
+        format === 'mrpak'
+          ? [{ name: 'Сборка BritonLauncher (*.mrpak)', extensions: ['mrpak'] }]
+          : [{ name: 'ZIP-архив (*.zip)', extensions: ['zip'] }],
+    });
+    if (result.canceled || !result.filePath) return { canceled: true };
+    let dest = result.filePath;
+    if (format === 'mrpak' && !/\.mrpak$/i.test(dest)) dest += '.mrpak';
+    if (format === 'zip' && !/\.zip$/i.test(dest)) dest += '.zip';
+    const exported = await builds.exportBuild(buildId, format, dest);
+    return { canceled: false, ...exported };
+  });
+  handle('builds:toggle', (buildId, category, filename, enabled) =>
+    builds.toggleBuildFile(buildId, category, filename, Boolean(enabled)),
+  );
+  handle('builds:update', async (buildId, patch) => {
+    const cfg = store.getConfig();
+    const record = cfg.builds.find((b) => b.id === buildId);
+    if (!record) throw new Error('Сборка не найдена');
+    const linkedProfile = cfg.profiles.find((p) => p.buildId === buildId || p.id === record.profileId);
+    const state = launcher.getLaunchState();
+    const baseChanging = Boolean(
+      patch && (patch.mcVersion !== undefined || patch.loader !== undefined || patch.loaderVersion !== undefined),
+    );
+    if (
+      baseChanging &&
+      linkedProfile &&
+      (state.status === 'running' || state.status === 'preparing') &&
+      state.profileId === linkedProfile.id
+    ) {
+      throw new Error('Нельзя менять версию или загрузчик запущенной сборки');
+    }
+    return builds.updateBuild(buildId, patch || {});
+  });
+  handle('builds:remove', async (buildId) => {
+    const cfg = store.getConfig();
+    const record = cfg.builds.find((b) => b.id === buildId);
+    if (!record) throw new Error('Сборка не найдена');
+    const linkedProfile = cfg.profiles.find((p) => p.buildId === buildId || p.id === record.profileId);
+    const state = launcher.getLaunchState();
+    if (
+      linkedProfile &&
+      (state.status === 'running' || state.status === 'preparing') &&
+      state.profileId === linkedProfile.id
+    ) {
+      throw new Error('Нельзя удалить сборку, которая сейчас запущена');
+    }
+    return builds.removeBuild(buildId);
+  });
+  handle('builds:open-folder', (buildId) => builds.openBuildFolder(buildId));
 
   // Launch.
   handle('launch:play', async (profileId) => {
@@ -332,6 +437,16 @@ function registerIpc() {
   handle('mods:toggle', (filename, enabled) => modrinth.toggleMod(filename, Boolean(enabled)));
   handle('mods:remove', (filename) => modrinth.removeMod(filename));
   handle('mods:open-folder', () => modrinth.openModsFolder());
+
+  // Resource packs (Modrinth catalog + installed management per build / shared folder).
+  handle('resourcepacks:search', (params) => resourcepacks.searchResourcePacks(params || {}));
+  handle('resourcepacks:install', (params) => resourcepacks.installResourcePack(params || {}));
+  handle('resourcepacks:list', (target) => resourcepacks.listInstalledResourcePacks(target || {}));
+  handle('resourcepacks:toggle', (target, filename, enabled) =>
+    resourcepacks.toggleResourcePack(target || {}, filename, Boolean(enabled)),
+  );
+  handle('resourcepacks:remove', (target, filename) => resourcepacks.removeResourcePack(target || {}, filename));
+  handle('resourcepacks:open-folder', (target) => resourcepacks.openResourcePacksFolder(target || {}));
 
   // Skins.
   const skinCache = new Map();

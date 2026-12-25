@@ -10,6 +10,8 @@ import { Toasts } from './components/Toasts';
 import { AccountModal } from './components/AccountModal';
 import { HomePage } from './pages/HomePage';
 import { LibraryPage } from './pages/LibraryPage';
+import { BuildsPage } from './pages/BuildsPage';
+import { ResourcePacksPage } from './pages/ResourcePacksPage';
 import { ModsPage } from './pages/ModsPage';
 import { SettingsPage } from './pages/SettingsPage';
 
@@ -26,7 +28,7 @@ export function App() {
   }, [init]);
 
   // Keep the CSS theme in sync with the accent saved in settings.
-  const accent = config?.settings.accent ?? 'ember';
+  const accent = config?.settings.accent ?? 'premium';
   useEffect(() => {
     document.documentElement.dataset.theme = accent;
   }, [accent]);
@@ -101,6 +103,16 @@ export function App() {
           {page === 'library' && (
             <div className="page-scroll" key="library">
               <LibraryPage />
+            </div>
+          )}
+          {page === 'builds' && (
+            <div className="page-scroll" key="builds">
+              <BuildsPage />
+            </div>
+          )}
+          {page === 'packs' && (
+            <div className="page-scroll" key="packs">
+              <ResourcePacksPage />
             </div>
           )}
           {page === 'mods' && (

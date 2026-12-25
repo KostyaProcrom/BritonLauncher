@@ -52,6 +52,15 @@ contextBridge.exposeInMainWorld('briton', {
     rename: invoke('profiles:rename'),
     delete: invoke('profiles:delete'),
   },
+  builds: {
+    list: invoke('builds:list'),
+    import: invoke('builds:import'),
+    export: invoke('builds:export'),
+    toggle: invoke('builds:toggle'),
+    update: invoke('builds:update'),
+    remove: invoke('builds:remove'),
+    openFolder: invoke('builds:open-folder'),
+  },
   launch: {
     play: invoke('launch:play'),
     stop: invoke('launch:stop'),
@@ -64,6 +73,14 @@ contextBridge.exposeInMainWorld('briton', {
     toggle: invoke('mods:toggle'),
     remove: invoke('mods:remove'),
     openFolder: invoke('mods:open-folder'),
+  },
+  resourcepacks: {
+    search: invoke('resourcepacks:search'),
+    install: invoke('resourcepacks:install'),
+    list: invoke('resourcepacks:list'),
+    toggle: invoke('resourcepacks:toggle'),
+    remove: invoke('resourcepacks:remove'),
+    openFolder: invoke('resourcepacks:open-folder'),
   },
   skins: {
     fetch: invoke('skins:fetch'),
